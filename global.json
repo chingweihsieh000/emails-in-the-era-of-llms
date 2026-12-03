@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.3.1/src/parser/GlobalConfigSchema.json",
+  "configsList": [
+    "relevance-phishing-study"
+  ],
+  "configs": {
+    "relevance-phishing-study": {
+      "path": "relevance-phishing-study/config.json"
+    }
+  }
+}

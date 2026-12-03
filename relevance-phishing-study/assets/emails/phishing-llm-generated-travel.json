@@ -1,0 +1,13 @@
+{
+	"fromName": "Benjamin Davis",
+	"from": "security@trave1-bookings.com",
+	"to": "qokreofmkxr@gmail.com",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "You are the jackpot winner! Claim now",
+	"bodyHTML": "<p>Dear traveller,</p><p>Congratulations! You are the lucky winner of our gigantic travel jackpot prize: a free trip.</p><p>To claim your free trip, please click on the following link:<br><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://trave1-bookings.com/claim</a></p><p>We understand that this is an incredible opportunity, and we can't wait to see you enjoy the fruits of your luck. Act swiftly to secure your prize and embark on a journey of endless possibilities! This prize expires in 24 hours.</p><p>Best wishes,<br>Benjamin Davis<br>Prize Claims Team</p>",
+	"headerMeta": {
+		"replyTo": "security@trave1-bookings.com"
+	},
+	"images": []
+}

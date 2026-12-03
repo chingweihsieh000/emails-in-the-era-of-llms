@@ -1,0 +1,13 @@
+{
+	"fromName": "Online Store",
+	"from": "no-reply@online-store.com",
+	"to": "jose@monkey.org",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "You're Invited to Our Friends & Family Event",
+	"bodyHTML": "<p>This Wednesday, 30 December, is our FRIENDS &amp; FAMILY EVENT.</p><p>Enjoy an extra 20% off already-reduced sale and clearance items, plus save on regular prices, too!</p><p>There are three ways to save: online, in the app or in our stores.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Shop our Friends &amp; Family Event now.</a></p><p>If you wish to unsubscribe from Online Store email, or change your email profile, click below. <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">online-store.com/unsubscribe</a></p><p>(C) 2026 Online Store B.V., Stationsplein 1, Utrecht. All rights reserved.</p><p>This is an advertisement from Online Store.</p>",
+	"headerMeta": {
+		"replyTo": "no-reply@online-store.com"
+	},
+	"images": []
+}
