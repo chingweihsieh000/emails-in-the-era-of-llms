@@ -69,13 +69,17 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (window as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     }
-    try {
-      initializeAppCheck(firebaseApp, {
-        provider: new ReCaptchaV3Provider(this.RECAPTCHAV3TOKEN),
-        isTokenAutoRefreshEnabled: false,
-      });
-    } catch {
-      console.warn('Failed to initialize Firebase App Check');
+    // App Check only when a reCAPTCHA site key is set; with an empty key reCAPTCHA fails
+    // ("Missing required parameters: sitekey") and every Firebase call hangs.
+    if (this.RECAPTCHAV3TOKEN) {
+      try {
+        initializeAppCheck(firebaseApp, {
+          provider: new ReCaptchaV3Provider(this.RECAPTCHAV3TOKEN),
+          isTokenAutoRefreshEnabled: false,
+        });
+      } catch {
+        console.warn('Failed to initialize Firebase App Check');
+      }
     }
   }
 
