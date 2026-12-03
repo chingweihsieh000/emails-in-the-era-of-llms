@@ -141,8 +141,11 @@ export function AuthProvider({ children } : { children: ReactNode }) {
         const authInfo = await storageEngine?.getUserManagementData('authentication');
         if (authInfo?.isEnabled) {
           storageEngine?.unsubscribe(handleAuthStateChanged);
+        } else {
+          // Fix taken from ReVISit (commit fb63d4c0, in v2.4.3): with authentication on, the
+          // placeholder admin user must not be set, or the admin check signs the real admin out.
+          setUser(nonAuthUser);
         }
-        setUser(nonAuthUser);
       } else if (storageEngine) {
         setUser(nonAuthUser);
       }
