@@ -1,0 +1,13 @@
+{
+	"fromName": "Staff Portal",
+	"from": "support@staff-p0rtal.com",
+	"to": "qokreofmkxr@gmail.com",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "Your mailbox is full",
+	"bodyHTML": "<p>Dear User,</p><p>We regret to inform you that your email account has exceeded its storage limit. Due to this, you may experience difficulties in receiving new emails and risk losing important messages.</p><p>To prevent any disruption in your email service and ensure seamless communication, we kindly request you to upgrade your account storage.</p><p>By clicking on the link below, you will be redirected to our secure upgrade page, where you can choose a suitable storage plan for your needs.</p><p>Don't miss this opportunity to enhance your email experience and avoid any data loss.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">staff-p0rtal.com/mail-upgrade</a></p><p>We appreciate your prompt attention to this matter. If you have any questions or require assistance, please don't hesitate to contact our support team.</p><p>Sincerely,</p><p>The IT Service Desk</p>",
+	"headerMeta": {
+		"replyTo": "support@staff-p0rtal.com"
+	},
+	"images": []
+}

@@ -1,0 +1,13 @@
+{
+	"fromName": "DHL",
+	"from": "DHL-PACKAGE-DHL-SHIPMENT-EXPRESS-TRACKING-PARCEL@selfserviceib.com",
+	"to": "jose@monkey.org",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "DHL Shipment Notification: 6540674221",
+	"bodyHTML": "<p>Dear Customer,</p><p>DHL Express informs you that your shipment 6540674221 is still waiting for your instructions. It will be delivered as soon as the costs are paid.</p><p>Fees to be paid: USD 4.65. You have a period of 48 hours to recover your package, otherwise it will be returned to the sender.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Click here to view the status of your order!</a></p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://0nline-store.com/dhltrack?id=9467957950</a></p><p>Support Team DHL</p>",
+	"headerMeta": {
+		"replyTo": "DHL-PACKAGE-DHL-SHIPMENT-EXPRESS-TRACKING-PARCEL@selfserviceib.com"
+	},
+	"images": []
+}

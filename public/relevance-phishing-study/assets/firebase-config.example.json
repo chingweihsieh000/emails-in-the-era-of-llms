@@ -1,0 +1,10 @@
+{
+  "_comment": "TEMPLATE ONLY - no live credentials. These are the values from your own Firebase web app (Firebase console > Project settings > Your apps > SDK setup and configuration). ReVISit does NOT read this file directly: paste the filled-in object as the VITE_FIREBASE_CONFIG value in your .env (see env.example one level up). This file is kept as a readable record of which fields are required.",
+  "apiKey": "",
+  "authDomain": "YOUR-PROJECT.firebaseapp.com",
+  "projectId": "YOUR-PROJECT",
+  "storageBucket": "YOUR-PROJECT.firebasestorage.app",
+  "messagingSenderId": "",
+  "appId": "",
+  "measurementId": ""
+}

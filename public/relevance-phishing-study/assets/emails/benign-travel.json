@@ -1,0 +1,13 @@
+{
+	"fromName": "Fare Alerts",
+	"from": "fare-alerts@travel-bookings.com",
+	"to": "qokreofmkxr@gmail.com",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "Fare Alert - Amsterdam to Lisbon",
+	"bodyHTML": "<p>Fare Alert for: Amsterdam to Lisbon</p><p>Spring weekend fares from €89</p><p>Return flights for 12 to 14 March are available from €89 per person. Fares and seats are limited and may change!</p><p>This once a day Fare Alert is brought to you by Travel Bookings.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Remove this alert.</a> <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Create another alert.</a> <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Manage your alerts.</a></p>",
+	"headerMeta": {
+		"replyTo": "fare-alerts@travel-bookings.com"
+	},
+	"images": []
+}

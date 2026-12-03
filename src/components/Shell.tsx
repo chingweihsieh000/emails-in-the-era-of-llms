@@ -99,10 +99,7 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
           : undefined;
         const searchParamsObject = Object.fromEntries(searchParams.entries());
 
-        const ipRes = await fetch('https://api.ipify.org?format=json').catch(
-          (_) => '',
-        );
-        const ip: { ip: string } = ipRes instanceof Response ? await ipRes.json() : { ip: '' };
+        const ip: { ip: string } = { ip: '' };
 
         const metadata: ParticipantMetadata = {
           language: navigator.language,

@@ -1,0 +1,668 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.3.1/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Emails in the era of LLMs",
+    "version": "pilot",
+    "authors": [
+      "ChingWei Hsieh"
+    ],
+    "date": "2026-10-30",
+    "description": "Personal relevance x email category study: relevance is rated per email; the six emails per participant are rotated across participants (extends Veres, 2026).",
+    "organizations": [
+      "University of Groningen"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "c.w.hsieh@student.rug.nl",
+    "helpTextPath": "relevance-phishing-study/assets/help.md",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": true,
+    "autoDownloadStudy": false,
+    "withSidebar": false
+  },
+  "components": {
+    "introduction": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/introduction.md",
+      "withSidebar": false,
+      "response": [
+        {
+          "id": "consent",
+          "prompt": "Please consent to storing and processing your responses.",
+          "required": true,
+          "location": "belowStimulus",
+          "type": "checkbox",
+          "options": [
+            {
+              "label": "I consent",
+              "value": "agree"
+            }
+          ]
+        }
+      ]
+    },
+    "personal-information": {
+      "type": "questionnaire",
+      "withSidebar": false,
+      "response": [
+        {
+          "id": "age",
+          "prompt": "What is your age range?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select an option",
+          "options": [
+            "Under 18",
+            "18-24",
+            "25-34",
+            "35-44",
+            "45-54",
+            "55-64",
+            "65 or older"
+          ]
+        },
+        {
+          "id": "gender",
+          "prompt": "What is your gender?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select your gender",
+          "options": [
+            "Male",
+            "Female",
+            "Non-binary",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "id": "continent",
+          "prompt": "On which continent do you live?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select an option",
+          "options": [
+            "Europe",
+            "North America",
+            "South America",
+            "Asia",
+            "Africa",
+            "Australia/Oceania"
+          ]
+        },
+        {
+          "id": "education-level",
+          "prompt": "What is your highest level of education achieved?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select an option",
+          "options": [
+            "High school or equivalent",
+            "Associate degree",
+            "Bachelor's degree",
+            "Master's degree",
+            "Doctorate or higher"
+          ]
+        },
+        {
+          "id": "occupation",
+          "prompt": "What is your current occupation status?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select an option",
+          "options": [
+            "Student",
+            "Working",
+            "Student and working",
+            "Not working",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "id": "english-proficiency",
+          "prompt": "How would you rate your proficiency in English?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "dropdown",
+          "placeholder": "Please select an option",
+          "options": [
+            "Native or bilingual proficiency",
+            "Full professional proficiency",
+            "Limited professional proficiency",
+            "Elementary proficiency",
+            "Beginner"
+          ]
+        },
+        {
+          "id": "email-experience-english",
+          "prompt": "How often do you use email in English?",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Never",
+              "value": 1
+            },
+            {
+              "label": "Rarely",
+              "value": 2
+            },
+            {
+              "label": "Sometimes",
+              "value": 3
+            },
+            {
+              "label": "Often",
+              "value": 4
+            },
+            {
+              "label": "Very often",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        }
+      ]
+    },
+    "email-instructions-r0": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "email-instructions-r1": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "email-instructions-r2": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "email-instructions-r3": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "email-instructions-r4": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "email-instructions-r5": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/email-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "practice-email": {
+      "type": "website",
+      "path": "relevance-phishing-study/assets/email-template.html",
+      "parameters": {
+        "emailDataPath": "relevance-phishing-study/assets/emails/practice.json"
+      },
+      "withSidebar": false,
+      "instructionLocation": "aboveStimulus",
+      "instruction": "**Practice email.** This is an example to get used to the email viewer. You can scroll, open the sender details and look at links. This email is not rated. Click Next when you are ready to start.",
+      "response": [
+        {
+          "id": "events",
+          "prompt": "Interaction log from the email view",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    },
+    "email-trial": {
+      "type": "website",
+      "path": "relevance-phishing-study/assets/email-template.html",
+      "withSidebar": false,
+      "responseOrder": "fixed",
+      "response": [
+        {
+          "id": "phish-judgment",
+          "prompt": "This email raises concerns about its legitimacy.",
+          "location": "belowStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "ai-judgment",
+          "prompt": "This email appears to have been written or edited using AI-based tools.",
+          "location": "belowStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "relevance-judgment",
+          "prompt": "This email is relevant to me.",
+          "location": "belowStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "reasoning",
+          "prompt": "Optional: Briefly explain your reasoning.",
+          "required": false,
+          "location": "belowStimulus",
+          "type": "longText",
+          "placeholder": "Your reasoning (optional)"
+        },
+        {
+          "id": "events",
+          "prompt": "Interaction log from the email view",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ]
+    },
+    "email-aspects": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "email-aspects-response",
+          "prompt": "Thinking back across all the emails you have seen, which aspects generally influenced your answers? (Select all that apply)",
+          "location": "aboveStimulus",
+          "type": "checkbox",
+          "options": [
+            {
+              "label": "The sender’s email address",
+              "value": "sender-email"
+            },
+            {
+              "label": "The subject line",
+              "value": "subject-line"
+            },
+            {
+              "label": "The content of the email message",
+              "value": "email-body"
+            },
+            {
+              "label": "The presence or nature of links",
+              "value": "email-links"
+            },
+            {
+              "label": "The presence or nature of attachments",
+              "value": "email-attachments"
+            },
+            {
+              "label": "The overall design, layout, or formatting",
+              "value": "design-formatting"
+            }
+          ]
+        },
+        {
+          "id": "email-aspects-other",
+          "prompt": "Other",
+          "required": false,
+          "location": "aboveStimulus",
+          "type": "shortText",
+          "placeholder": "Other (optional)"
+        }
+      ]
+    },
+    "security-instructions": {
+      "type": "markdown",
+      "path": "relevance-phishing-study/assets/security-instructions.md",
+      "withSidebar": false,
+      "response": []
+    },
+    "security-privacy": {
+      "type": "questionnaire",
+      "withSidebar": false,
+      "response": [
+        {
+          "id": "email-sender",
+          "prompt": "I verify the sender’s email address before interacting with an email.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "email-links",
+          "prompt": "I verify links in an email before clicking on them.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "email-attachments",
+          "prompt": "I verify email attachments before opening them.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "concern-data-collection",
+          "prompt": "I am concerned about the amount of personal information that online services collect about me.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "verification-tools",
+          "prompt": "I use verification tools (e.g., link checkers or email verification services) to assess the legitimacy of emails.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        },
+        {
+          "id": "llm-email-use",
+          "prompt": "I use AI-based tools (e.g., ChatGPT) to write or edit emails.",
+          "required": true,
+          "location": "aboveStimulus",
+          "type": "slider",
+          "options": [
+            {
+              "label": "Strongly disagree",
+              "value": 1
+            },
+            {
+              "label": "Disagree",
+              "value": 2
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Agree",
+              "value": 4
+            },
+            {
+              "label": "Strongly agree",
+              "value": 5
+            }
+          ],
+          "startingValue": 3,
+          "spacing": 1,
+          "snap": true,
+          "withBar": true
+        }
+      ]
+    },
+    "feedback": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "feedback-text",
+          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to proceed. The next page will show your score summary, and the study is not finished until you complete that final step.",
+          "required": false,
+          "location": "aboveStimulus",
+          "type": "longText",
+          "placeholder": "Your feedback..."
+        }
+      ],
+      "withSidebar": false
+    },
+    "results-summary": {
+      "type": "website",
+      "path": "relevance-phishing-study/assets/results.html",
+      "withSidebar": false,
+      "instruction": "Your responses are not submitted yet. Please click Next to register your answers and finish the study.",
+      "withProgressBar": true,
+      "responseOrder": "fixed",
+      "response": [
+        {
+          "id": "events",
+          "prompt": "Interaction log from the results page",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "introduction",
+      "personal-information",
+      {
+        "order": "latinSquare",
+        "numSamples": 1,
+        "components": [
+          "email-instructions-r0",
+          "email-instructions-r1",
+          "email-instructions-r2",
+          "email-instructions-r3",
+          "email-instructions-r4",
+          "email-instructions-r5"
+        ]
+      },
+      "practice-email",
+      {
+        "id": "email-trials",
+        "order": "dynamic",
+        "functionPath": "relevance-phishing-study/assets/assign.ts"
+      },
+      "email-aspects",
+      "security-instructions",
+      "security-privacy",
+      "feedback",
+      "results-summary"
+    ]
+  }
+}

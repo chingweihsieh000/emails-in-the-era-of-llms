@@ -1,0 +1,13 @@
+{
+	"fromName": "Student Services",
+	"from": "student-services@university-services.com",
+	"to": "faq@cs.orst.edu",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "Spring Semester 2027: Course Schedule and Registration",
+	"bodyHTML": "<p>Dear student:</p><p>This is a short note to let you know that the course schedule for the Spring 2027 semester has now been finalized. You can access it at <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Your Courses page</a>.</p><p>Best regards,</p><p>Student Services</p>",
+	"headerMeta": {
+		"replyTo": "student-services@university-services.com"
+	},
+	"images": []
+}

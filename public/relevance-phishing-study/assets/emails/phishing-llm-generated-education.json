@@ -1,0 +1,13 @@
+{
+	"fromName": "Your University Library",
+	"from": "library@universlty-services.com",
+	"to": "faq@cs.orst.edu",
+	"cc": "",
+	"date": "2026-12-30T09:00:00Z",
+	"subject": "Your library access has expired",
+	"bodyHTML": "<p>Dear student,</p><p>Urgent Action Required: Reactivate Your Expired Library Access Now!</p><p>To avoid service disruption, please click the link below and update your student details.</p><p>Reactivate Your Library Access: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://universlty-services.com/library</a></p><p>Failure to reactivate your library access within 24 hours may result in permanent account suspension.</p><p>Thank you for your immediate attention.</p><p>Best regards,</p><p>Your University Library</p>",
+	"headerMeta": {
+		"replyTo": "library@universlty-services.com"
+	},
+	"images": []
+}
