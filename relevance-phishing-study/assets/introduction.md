@@ -34,7 +34,7 @@ After completing the survey, you will see a brief summary of your responses.
 - Your participation is **voluntary**.
 - Your responses will be used for **research purposes** and analyzed in **aggregate**.
 - Please do **not** include **identifying or personal information** in any open-ended responses.
-- You may **stop participating at any time**. If you stop before completing the survey, any responses stored on this device will be **deleted**.
+- You may **stop participating at any time**. If you stop before completing the survey, your responses will **not be used**.
 - If you have questions about the study, contact ChingWei Hsieh at c.w.hsieh@student.rug.nl.
 
 ## Informed consent
