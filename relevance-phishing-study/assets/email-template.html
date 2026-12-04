@@ -102,6 +102,28 @@
         color: #1a73e8;
         text-decoration: underline;
       }
+      /* Status bar that shows a link's destination on hover, like a mail client */
+      .linkstatus {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 4px 10px;
+        font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: #111827;
+        color: #e5e7eb;
+        border-top-right-radius: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.25);
+        display: none;
+        z-index: 1000;
+      }
+      .linkstatus.show {
+        display: block;
+      }
       .attachments {
         padding: 0 20px 16px;
       }
@@ -306,7 +328,7 @@
             const a = e.target.closest("a");
             if (!a) return;
             e.preventDefault();
-            const href = a.getAttribute("href") || "";
+            const href = a.getAttribute("data-href") || a.getAttribute("href") || "";
             log({
               type: "linkAttempt",
               kind: href.startsWith("mailto:")
@@ -322,6 +344,44 @@
           },
           true
         );
+
+        // Link hover: show the destination in the status bar (like a real mail
+        // client) and log that the participant inspected the link.
+        const linkStatus = document.getElementById("linkStatus");
+        const linkHoverStart = new Map();
+        bodyEl.addEventListener("mouseover", (e) => {
+          const a = e.target.closest("a");
+          if (!a || !bodyEl.contains(a)) return;
+          const dest = a.getAttribute("data-href") || a.getAttribute("href") || "";
+          linkStatus.textContent = dest;
+          linkStatus.classList.add("show");
+          if (!linkHoverStart.has(a)) {
+            linkHoverStart.set(a, performance.now());
+            log({
+              type: "linkHoverEnter",
+              shown: (a.textContent || "").trim(),
+              href: dest,
+              host: hostOf(dest),
+            });
+            postAnswersSoon();
+          }
+        });
+        bodyEl.addEventListener("mouseout", (e) => {
+          const a = e.target.closest("a");
+          if (!a || !bodyEl.contains(a)) return;
+          if (e.relatedTarget && a.contains(e.relatedTarget)) return;
+          linkStatus.classList.remove("show");
+          const start = linkHoverStart.get(a);
+          if (start != null) {
+            linkHoverStart.delete(a);
+            log({
+              type: "linkHoverLeave",
+              host: hostOf(a.getAttribute("data-href") || a.getAttribute("href") || ""),
+              hoverMs: Math.round(performance.now() - start),
+            });
+            postAnswersSoon();
+          }
+        });
 
         // Header hover
         hdr.addEventListener("mouseenter", () => {
@@ -526,5 +586,6 @@
         </div>
       </div>
     </div>
+    <div id="linkStatus" class="linkstatus" aria-hidden="true"></div>
   </body>
 </html>

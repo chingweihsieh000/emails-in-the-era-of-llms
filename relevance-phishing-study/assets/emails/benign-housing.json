@@ -3,9 +3,9 @@
 	"from": "jfrnrda@housing-office.com",
 	"to": "jose@monkey.org",
 	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "Housing Office rent statement for Q4 2026",
-	"bodyHTML": "<p>Hi,</p><p>Thanks for using the tenant portal, your Q4 rent statement is available from your My Account page.</p><p>If you need assistance, contact us at: tenants@housing-office.com</p><p>Housing Office Phone: +31 50 123 4567</p>",
+	"date": "2026-12-03T09:00:00Z",
+	"subject": "Rent statement",
+	"bodyHTML": "<p>Hi,</p><p>Thanks for using the <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://housing-office.com/tenant-portal\">tenant portal</a>, your statement this month is available.</p><p>If you need assistance, contact us at: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"mailto:tenants@housing-office.com\">tenants@housing-office.com</a></p><p>Phone: +31 50 123 4567</p>",
 	"headerMeta": {
 		"replyTo": "jfrnrda@housing-office.com"
 	},

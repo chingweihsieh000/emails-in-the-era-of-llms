@@ -300,7 +300,7 @@
         },
         {
           "id": "relevance-judgment",
-          "prompt": "This email is relevant to me.",
+          "prompt": "The topic of this email is relevant to my current life.",
           "location": "belowStimulus",
           "type": "slider",
           "options": [

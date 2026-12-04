@@ -1,11 +1,11 @@
 {
-	"fromName": "Housing",
+	"fromName": "Housing Office",
 	"from": "mnriaz@tamu.edu",
 	"to": "jose@monkey.org",
 	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
+	"date": "2026-12-03T09:00:00Z",
 	"subject": "New Account Statement",
-	"bodyHTML": "<p>Dear Tenant,</p><p>Your beginning of the month rent account statement is available, we could not verify some payments made on your account at the end of last month.</p><p>We urgently need your attention please login below. Your account will be suspended if not verified within 48 hours.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">PAYMENTS.HOUS1NG-OFFICE.COM</a></p><p>We are sorry for the inconvenience but this is necessary in order to protect our tenants and serve you better.</p><p>Thank you.</p>",
+	"bodyHTML": "<p>Dear Tenant,</p><p>Your beginning of the month account statement is available, we could not verify some payments made on your account at the end of last month.</p><p>We urgently need your attention please login below.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://c0bf9de4-33bb-4cb0-8670-50c516bd-mw6d3.ondigitalocean.app/e659d4a6-3a42-4191-9d70-769a75/?\">https://c0bf9de4-33bb-4cb0-8670-50c516bd-mw6d3.ondigitalocean.app/e659d4a6-3a42-4191-9d70-769a75/?</a></p><p>We are sorry for the inconvenience but this is necessary in order to protect our tenants and serve you better.</p><p>Thank you, Housing Office.</p>",
 	"headerMeta": {
 		"replyTo": "mnriaz@tamu.edu"
 	},

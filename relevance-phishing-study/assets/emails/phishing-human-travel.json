@@ -1,13 +1,1 @@
-{
-	"fromName": "Email Administrator",
-	"from": "i.chumutina@all.biz",
-	"to": "qokreofmkxr@gmail.com",
-	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "UPDATE/CLOSURE",
-	"bodyHTML": "<p>Dear Traveller,</p><p>We informed you that your travel booking account will be closed on 30/12/2026 because you have been ignoring all our update messages sent to you.</p><p>If you wish to continue travelling with us, update now to continue using our service.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Click here to update.</a></p><p>Notice: Ignoring this message will cause your account to be terminated without your permission.</p><p>Sincerely,</p><p>Travel Bookings security team</p>",
-	"headerMeta": {
-		"replyTo": "i.chumutina@all.biz"
-	},
-	"images": []
-}
+{"fromName": "Email Administrator", "from": "i.chumutina@all.biz", "to": "qokreofmkxr@gmail.com", "cc": "", "date": "2026-12-03T09:00:00Z", "subject": "UPDATE/CLOSURE", "bodyHTML": "<p>Dear Traveller,</p><p>We informed you that your travel booking account will be closed on 03/12/2026 because you have been ignoring all our update messages sent to you.</p><p>If you wish to continue using your account and travelling with us, update now to continue using our service.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://atlantiscoppar.com/new/secc/?id=portal\">Click here to update.</a></p><p>Notice: Ignoring this message will cause your account to be terminated without your permission.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://atlantiscoppar.com/new/secc/?id=portal\">https://atlantiscoppar.com/new/secc/?id=portal</a></p><p>Sincerely,</p><p>Travel Bookings security team</p>", "headerMeta": {"replyTo": "i.chumutina@all.biz"}, "images": []}

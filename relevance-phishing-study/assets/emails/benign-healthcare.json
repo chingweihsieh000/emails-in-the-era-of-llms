@@ -3,9 +3,9 @@
 	"from": "johvdvu-tqrpvc@health-centre.com",
 	"to": "jose@monkey.org",
 	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "Health Centre Visit Summary Posting Notification for 30 December 2026",
-	"bodyHTML": "<p>Your Visit Summary, Health Centre, dated 30 December 2026, is now available at the official Health Centre website.</p><p>If you no longer wish to receive these messages, you may modify your \"Visit Alerts\" profile at: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">health-centre.com/profile</a></p>",
+	"date": "2026-12-03T09:00:00Z",
+	"subject": "Health Centre Visit Summary Posting Notification for 3 December 2026",
+	"bodyHTML": "<p>Your Visit Summary, Health Centre, dated 3 December 2026, is now available at the <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://health-centre.com\">official Health Centre website</a>.</p><p>If you no longer wish to receive these messages, you may modify your \"Visit Alerts\" profile at: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://health-centre.com/profile\">health-centre.com/profile</a></p>",
 	"headerMeta": {
 		"replyTo": "johvdvu-tqrpvc@health-centre.com"
 	},
