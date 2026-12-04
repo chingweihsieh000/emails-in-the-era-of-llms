@@ -1,13 +1,1 @@
-{
-	"fromName": "Staff Portal",
-	"from": "support@staff-p0rtal.com",
-	"to": "qokreofmkxr@gmail.com",
-	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "A document titled \"Employee policy update\" has been shared with you on Onedrive",
-	"bodyHTML": "<p>A document titled \"Employee policy update\" has been shared with you on Onedrive.</p><p>Click on the button to view the shared Document</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">VIEW DOCUMENT NOW</a></p><p>This is an Auto-Generated email notification. Document would be deleted off our server when unchecked after 48 Hours.</p>",
-	"headerMeta": {
-		"replyTo": "support@staff-p0rtal.com"
-	},
-	"images": []
-}
+{"fromName": "OneDrive", "from": "info@analyticstress.com", "to": "qokreofmkxr@gmail.com", "cc": "", "date": "2026-12-03T09:00:00Z", "subject": "A document titled \"Company employee policy update\" has been shared with you on Onedrive", "bodyHTML": "<p>A document titled \"Company employee policy update\" has been shared with you on Onedrive.</p><p>Click on the button to view the shared Document</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://zpr.io/mT4kpRXBnv73#dXNlckBleGFtcGxlLmNvbQ\">VIEW DOCUMENT NOW</a></p><p>This is an Auto-Generated email notification. Document would be deleted off our server when unchecked after 48 Hours.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://zpr.io/mT4kpRXBnv73#dXNlckBleGFtcGxlLmNvbQ\">https://zpr.io/mT4kpRXBnv73#dXNlckBleGFtcGxlLmNvbQ</a></p>", "headerMeta": {"replyTo": "info@analyticstress.com"}, "images": []}

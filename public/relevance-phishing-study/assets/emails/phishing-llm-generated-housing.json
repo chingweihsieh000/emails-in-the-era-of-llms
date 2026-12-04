@@ -1,13 +1,1 @@
-{
-	"fromName": "Emily Collins",
-	"from": "billing@housing-0ffice.com",
-	"to": "jose@monkey.org",
-	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "Outstanding payment on your account",
-	"bodyHTML": "<p>Dear Tenant,</p><p>I hope this email finds you well. We have recently encountered an issue with our payment system, and your immediate attention is required. It appears that your rent invoice #212 has not been fully paid. Failure to pay within 24 hours will result in a late payment fee.</p><p>Please proceed with the payment by clicking on the following link: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://housing-0ffice.com/payment-verification</a>.</p><p>Should you have any questions or require further assistance, please do not hesitate to contact our customer support team at housingsupp0rt@housing-0ffice.com. We appreciate your prompt attention to this matter.</p><p>Best regards,</p><p>Emily Collins</p>",
-	"headerMeta": {
-		"replyTo": "billing@housing-0ffice.com"
-	},
-	"images": []
-}
+{"fromName": "Emily Collins", "from": "billing@h0using-0ffice.com", "to": "jose@monkey.org", "cc": "", "date": "2026-12-03T09:00:00Z", "subject": "Outstanding payment on your account", "bodyHTML": "<p>Dear Tenant,</p><p>I hope this email finds you well. We have recently encountered an issue with our payment system, and your immediate attention is required. It appears that your rent invoice #212 has not been fully paid. To rectify this matter, we kindly request you to review the attached document, which provides detailed information about the outstanding payment.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://mayaadri-an32.web.app/mkasiwas.html\">Download attachment</a></p><p>Please proceed with the payment by clicking on the following link: [<a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://mayaadri-an32.web.app/mkasiwas.html\">https://mayaadri-an32.web.app/mkasiwas.html</a>].</p><p>Should you have any questions or require further assistance, please do not hesitate to contact our customer support team at <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"mailto:housingsupp0rt@housing-0ffice.com\">housingsupp0rt@housing-0ffice.com</a>. We appreciate your prompt attention to this matter.</p><p>Best regards,</p><p>Emily Collins</p>", "headerMeta": {"replyTo": "billing@h0using-0ffice.com"}, "images": []}

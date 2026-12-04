@@ -1,13 +1,1 @@
-{
-	"fromName": "Lucas Henderson",
-	"from": "paymentsupport@hea1th-centre.com",
-	"to": "jose@monkey.org",
-	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "Issue with your recent payment",
-	"bodyHTML": "<p>Hi,</p><p>I hope this message finds you well. We have identified an issue with your recent health care payment for Invoice #24681357, which requires immediate attention. Failure to address this matter promptly may result in delays or disruptions to our services.</p><p>To resolve this issue, we kindly request you to click on the following link and provide the necessary payment details: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://hea1th-centre.com/payment</a></p><p>If you have any questions or need assistance, please feel free to contact our dedicated health care payment support team at paymentsupport@hea1th-centre.com</p><p>Thank you for your swift action in resolving this matter.</p><p>Best regards,</p><p>Lucas Henderson</p>",
-	"headerMeta": {
-		"replyTo": "paymentsupport@hea1th-centre.com"
-	},
-	"images": []
-}
+{"fromName": "Lucas Henderson", "from": "paymentsupport@hea1th-centre.com", "to": "jose@monkey.org", "cc": "", "date": "2026-12-03T09:00:00Z", "subject": "Issue with your recent payment", "bodyHTML": "<p>Hi,</p><p>I hope this message finds you well. We have identified an issue with your recent health care payment for Invoice #24681357, which requires immediate attention. Failure to address this matter promptly may result in delays or disruptions to our services.</p><p>To resolve this issue, we kindly request you to click on the following link and provide the necessary payment details: [<a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://health-19it-payticket.godaddysites.com\">https://health-19it-payticket.godaddysites.com</a>]</p><p>If you have any questions or need assistance, please feel free to contact our dedicated health care payment support team at <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"mailto:paymentsupport@hea1th-centre.com\">paymentsupport@hea1th-centre.com</a></p><p>Thank you for your swift action in resolving this matter.</p><p>Best regards,</p><p>Lucas Henderson</p>", "headerMeta": {"replyTo": "paymentsupport@hea1th-centre.com"}, "images": []}

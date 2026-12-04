@@ -1,11 +1,11 @@
 {
-	"fromName": "Files Portal",
+	"fromName": "Files Portal - monkey.org",
 	"from": "postmaster@emailserver.email",
 	"to": "faq@cs.orst.edu",
 	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
+	"date": "2026-12-03T09:00:00Z",
 	"subject": "You Have Received New Files",
-	"bodyHTML": "<p>Dear Student,</p><p>You have new files shared with you on the university files portal.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">View</a> | <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">Download</a></p><p>These files will expire if not accessed by 30th December, 2026.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://bin-lizt.web.app/adobe/downld/index.html</a></p><p>University File Portal</p>",
+	"bodyHTML": "<p>Dear Student,</p><p>You have new files shared with you on the university files portal.</p><p><a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://bin-llzt.web.app/adobe/downld/index.html\">View</a> (<a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://bin-llzt.web.app/adobe/downld/index.html\">https://bin-llzt.web.app/adobe/downld/index.html</a>) | <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://bin-llzt.web.app/adobe/downld/index.html\">Download</a> (<a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"https://bin-llzt.web.app/adobe/downld/index.html\">https://bin-llzt.web.app/adobe/downld/index.html</a>)</p><p>These files will expire if not accessed by 3rd December, 2026.</p><p>Thanks</p><p>University File Portal</p>",
 	"headerMeta": {
 		"replyTo": "postmaster@emailserver.email"
 	},

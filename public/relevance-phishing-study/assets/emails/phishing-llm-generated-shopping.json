@@ -1,13 +1,1 @@
-{
-	"fromName": "Samantha Mitchell",
-	"from": "offers@0nline-store.com",
-	"to": "jose@monkey.org",
-	"cc": "",
-	"date": "2026-12-30T09:00:00Z",
-	"subject": "A limited-time offer for you",
-	"bodyHTML": "<p>Hi,</p><p>I hope this email finds you well. We appreciate your past business and would like to extend a special offer to you.</p><p>For a limited time only, we are offering a 50% discount on all products in our online store. However, this exclusive offer ends in 48 hours.</p><p>To take advantage of this incredible deal, we kindly request you to make the payment within the specified timeframe.</p><p>Simply click on the following link to access our secure payment portal: <a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\">https://0nline-store.com/offer</a></p><p>Don't miss out on this opportunity to save big. Act now and secure top-notch services at an unbeatable price.</p><p>Best regards,</p><p>Samantha Mitchell</p>",
-	"headerMeta": {
-		"replyTo": "offers@0nline-store.com"
-	},
-	"images": []
-}
+{"fromName": "Samantha Mitchell", "from": "offers@0nline-store.com", "to": "jose@monkey.org", "cc": "", "date": "2026-12-03T09:00:00Z", "subject": "A limited-time offer for you", "bodyHTML": "<p>Hi,</p><p>I hope this email finds you well. We appreciate your past business and would like to extend a special offer to you.</p><p>For a limited time only, we are offering a 50% discount on all products in our online store. However, this exclusive offer ends in 48 hours.</p><p>To take advantage of this incredible deal, we kindly request you to make the payment within the specified timeframe.</p><p>Simply click on the following link to access our secure payment portal: [<a href=\"#\" onclick=\"return false;\" rel=\"noopener noreferrer\" style=\"text-decoration: underline; color: #1a73e8; cursor: pointer;\" data-href=\"http://juvs.kznd632vzc2a6l2.retunfsq.com\">http://juvs.kznd632vzc2a6l2.retunfsq.com</a>]</p><p>Don't miss out on this opportunity to save big. Act now and secure top-notch services at an unbeatable price.</p><p>Best regards,</p><p>Samantha Mitchell</p>", "headerMeta": {"replyTo": "offers@0nline-store.com"}, "images": []}
