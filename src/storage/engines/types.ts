@@ -524,7 +524,7 @@ export abstract class StorageEngine {
     config: StudyConfig,
     metadata: ParticipantMetadata,
     urlParticipantId?: string,
-  ) {
+  ): Promise<ParticipantData> {
     await this.verifyStudyDatabase();
 
     // Ensure that we have a participantId
@@ -549,6 +549,12 @@ export abstract class StorageEngine {
     const currentStage = stageData.currentStage.stageName;
 
     if (isParticipantData(participant)) {
+      // A completed participant reopening the study link on the same device starts over as a new participant
+      if (participant.completed && !urlParticipantId) {
+        await this.clearCurrentParticipantId();
+        return this.initializeParticipantSession(searchParams, config, metadata);
+      }
+
       // Participant already initialized
       this.participantData = participant;
       return participant;
