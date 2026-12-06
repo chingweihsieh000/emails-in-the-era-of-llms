@@ -63,6 +63,11 @@ export function IframeController({ currentConfig, provState, answers }: { curren
             if (currentConfig.parameters) {
               sendMessage('STUDY_DATA', currentConfig.parameters);
             }
+            // The answers are first posted when the iframe mounts, often before its page can
+            // listen; post them again once the page reports that it is ready.
+            if (answers) {
+              sendMessage('ANSWERS', answers);
+            }
             break;
           case `${PREFIX}/READY`:
             break;
@@ -93,7 +98,7 @@ export function IframeController({ currentConfig, provState, answers }: { curren
     window.addEventListener('message', handler);
 
     return () => window.removeEventListener('message', handler);
-  }, [storeDispatch, dispatch, iframeId, currentConfig, sendMessage, setReactiveAnswers, updateResponseBlockValidation, identifier]);
+  }, [storeDispatch, dispatch, iframeId, currentConfig, sendMessage, setReactiveAnswers, updateResponseBlockValidation, identifier, answers]);
 
   return (
     <iframe

@@ -351,35 +351,6 @@
       var elBreakdown = document.getElementById('breakdown');
   var elLoading = document.getElementById('loadingNote');
 
-      function sleep(ms) {
-        return new Promise(function (r) {
-          return setTimeout(r, ms);
-        });
-      }
-
-      async function fetchWithRetry(url, opts) {
-        var attempts = (opts && opts.attempts) || 3;
-        var baseDelayMs = (opts && opts.baseDelayMs) || 350;
-        for (var i = 0; i < attempts; i++) {
-          try {
-            var res = await fetch(url, { cache: 'no-store' });
-            if (res.ok) return res;
-
-            // 429/503: transient throttling/outage -> retry with backoff.
-            if ((res.status === 429 || res.status === 503) && i < attempts - 1) {
-              await sleep(baseDelayMs * Math.pow(2, i));
-              continue;
-            }
-
-            return res;
-          } catch (e) {
-            if (i >= attempts - 1) throw e;
-            await sleep(baseDelayMs * Math.pow(2, i));
-          }
-        }
-        throw new Error('Failed to fetch ' + url);
-      }
-
       function setText(el, text) {
         if (!el) return;
         el.textContent = String(text);
@@ -678,213 +649,26 @@
         }
       }
 
-      // Important:
-      // We intentionally *don't* rely on iframe messaging for answers here.
-      // In practice, @REVISIT_COMMS/ANSWERS isn’t reliably delivered to this page.
-
-      // ------------------------------
-  // Firebase Storage (single source of truth)
-      // ------------------------------
-      // To keep the study functional without modifying src/, we read the saved
-      // participantData JSON from Firebase Storage and compute the score from that.
-      //
-      // Limitation:
-      // Without participantId being sent to this iframe, we select the latest
-      // *_participantData object in the dev/prod participants folder.
-      // This is reliable for local single-user testing. For multi-user deployments,
-      // the robust fix is to pass participantId into the iframe (requires src/).
-
-      async function fetchJson(url) {
-        var r = await fetchWithRetry(url, { attempts: 3, baseDelayMs: 250 });
-        if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + url);
-        return r.json();
-      }
-
-      function friendlyLoadErrorMessage(err) {
-        var msg = (err && err.message) ? String(err.message) : String(err);
-        if (/\b429\b/.test(msg)) {
-          return 'Results are saved, but the server is rate-limiting requests right now. Please wait a few seconds and refresh.';
-        }
-        if (/\b404\b/.test(msg)) {
-          return 'We couldn\'t find your saved results yet. If you just finished the study, wait a moment and refresh.';
-        }
-        if (/permission|unauthori|forbidden/i.test(msg)) {
-          return 'We couldn\'t access saved results due to permissions. This usually means Firebase rules/App Check aren\'t configured for this environment.';
-        }
-        return 'We couldn\'t retrieve your saved results yet. Please wait a moment and refresh.';
-      }
-
-      var inFlightLoad = null;
-
-      async function loadResultsWithLimitedRetry() {
-        // Ensure a single in-flight load attempt at a time.
-        if (inFlightLoad) return inFlightLoad;
-
-        inFlightLoad = (async function () {
-          var attempts = 4;
-          var delayMs = 600;
-          for (var i = 0; i < attempts; i++) {
-            try {
-              await loadResultsFromFirebaseStorage();
-              return;
-            } catch (e) {
-              // If we already rendered, stop.
-              if (didRender) return;
-
-              // Last attempt: surface a friendly message.
-              if (i >= attempts - 1) {
-                writeDebug({
-                  status: 'error',
-                  error: String(e && e.message ? e.message : e),
-                });
-                if (elLoading) {
-                  elLoading.textContent = friendlyLoadErrorMessage(e);
-                  elLoading.style.display = '';
-                }
-                return;
-              }
-
-              // Backoff before next attempt.
-              await sleep(delayMs * Math.pow(2, i));
-            }
-          }
-        })();
-
-        return inFlightLoad;
-      }
-
-      function guessEnvPrefix() {
-        // If you host a "prod" build on GH pages, this will generally be prod.
-        // On localhost (vite dev), use dev.
-        try {
-          var host = location.hostname;
-          if (host === 'localhost' || host === '127.0.0.1') return 'dev';
-        } catch { /* ignore */ }
-        return 'prod';
-      }
-
       function writeDebug(obj) {
         if (!debugEl) return;
         debugEl.textContent = safeJson(obj);
       }
 
-      function normalizeParticipantDataToRows(participantData) {
-        // participantData.answers is typically an object keyed by identifier.
-        if (participantData && typeof participantData === 'object') {
-          var answers = participantData.answers;
-          if (answers) return normalizeToRows(answers);
-        }
-        return [];
-      }
+      // ReVISit posts this participant's own answers to the page (@REVISIT_COMMS/ANSWERS),
+      // and posts them again when the page reports WINDOW_READY (IframeController), so the
+      // score is computed from the current participant's answers only. Nothing is read from
+      // Firebase Storage, so Storage needs no public read access.
+      Revisit.onAnswersReceive(function (answers) {
+        var rows = normalizeToRows(answers);
+        if (!rows.length) return;
+        writeDebug({ status: 'ok', source: 'revisit-answers', rowCount: rows.length });
+        renderFromRows(rows);
+      });
 
-      async function loadResultsFromFirebaseStorage() {
-        if (didRender) return;
-
-        try {
-          if (elLoading) elLoading.style.display = '';
-
-          writeDebug({
-            status: 'loading',
-            hint: 'Fetching latest saved participantData from Firebase Storage…',
-          });
-
-          // Load firebase config shipped alongside this file.
-          var firebaseConfig = await fetchJson('firebase-config.json');
-
-          // Dynamically import Firebase modules from gstatic (no bundler required).
-          var appMod = await import('https://www.gstatic.com/firebasejs/11.2.0/firebase-app.js');
-          var storageMod = await import('https://www.gstatic.com/firebasejs/11.2.0/firebase-storage.js');
-
-          var app = appMod.initializeApp(firebaseConfig);
-          var storage = storageMod.getStorage(app);
-
-          var envPrefix = guessEnvPrefix();
-          // Study id is the folder name used by the app.
-          var studyId = 'relevance-phishing-study';
-          // e.g., dev-relevance-phishing-study/participants/<id>_participantData
-          var baseDir = envPrefix + '-' + studyId + '/participants';
-          var dirRef = storageMod.ref(storage, baseDir);
-
-          // List candidate participantData objects.
-          var listed = await storageMod.listAll(dirRef);
-          var candidates = (listed.items || []).filter(function (item) {
-            return typeof item.fullPath === 'string' && /_participantData$/.test(item.fullPath);
-          });
-
-          if (!candidates.length) {
-            writeDebug({
-              status: 'no-candidates',
-              hint: 'No *_participantData files found in ' + baseDir,
-            });
-            return;
-          }
-
-          // Pick latest by metadata.updated.
-          var best = null;
-          var bestUpdated = 0;
-          for (var i = 0; i < candidates.length; i++) {
-            var itemRef = candidates[i];
-            try {
-              // eslint-disable-next-line no-await-in-loop
-              var md = await storageMod.getMetadata(itemRef);
-              var updated = 0;
-              if (md && md.updated) {
-                var t = Date.parse(md.updated);
-                updated = isFinite(t) ? t : 0;
-              }
-              if (!best || updated >= bestUpdated) {
-                best = itemRef;
-                bestUpdated = updated;
-              }
-            } catch {
-              // ignore metadata failures for individual files
-            }
-          }
-
-          if (!best) {
-            writeDebug({
-              status: 'no-best',
-              hint: 'Could not choose a latest participantData file',
-            });
-            return;
-          }
-
-          var url = await storageMod.getDownloadURL(best);
-          var resp = await fetch(url, { cache: 'no-store' });
-          if (!resp.ok) throw new Error('Download failed: HTTP ' + resp.status);
-          var participantData = await resp.json();
-
-          var rows = normalizeParticipantDataToRows(participantData);
-          if (!rows.length) {
-            writeDebug({
-              status: 'downloaded-but-no-rows',
-              picked: best.fullPath,
-              updatedMs: bestUpdated,
-              keys: participantData && typeof participantData === 'object' ? Object.keys(participantData) : null,
-            });
-            return;
-          }
-
-          // Show debug info but keep it compact.
-          writeDebug({
-            status: 'ok',
-            source: 'firebase-storage',
-            picked: best.fullPath,
-            updatedMs: bestUpdated,
-            rowCount: rows.length,
-          });
-
-          renderFromRows(rows);
-        } catch (err) {
-          writeDebug({
-            status: 'error',
-            source: 'firebase-storage',
-            error: String(err && err.message ? err.message : err),
-          });
-        }
-      }
-
-  loadResultsWithLimitedRetry();
+      setTimeout(function () {
+        if (didRender || !elLoading) return;
+        elLoading.textContent = 'Your answers are saved. The score could not be shown here; please click Next to finish the study.';
+      }, 8000);
     </script>
   </body>
 </html>
