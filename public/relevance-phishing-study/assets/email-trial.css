@@ -5,25 +5,25 @@
 }
 .responseBlock-belowStimulus .mantine-InputWrapper-label,
 .responseBlock-belowStimulus .mantine-InputWrapper-label p {
-  font-size: 14px !important;
+  font-size: 15px !important;
   line-height: 1.3 !important;
   margin-bottom: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Slider-root {
-  height: 32px !important;
+  height: 36px !important;
   margin-top: 4px !important;
   margin-bottom: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Slider-markLabel {
-  font-size: 12px !important;
+  font-size: 13px !important;
   margin-top: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Textarea-input {
-  min-height: 32px !important;
-  height: 32px !important;
+  min-height: 34px !important;
+  height: 34px !important;
   padding-top: 5px !important;
   padding-bottom: 5px !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
 }
 .main > .mantine-Group-root { margin-top: 4px !important; }
 
@@ -39,6 +39,13 @@
   .responseBlock-belowStimulus .response:last-child .mantine-InputWrapper-root > :not(.mantine-InputWrapper-label) { flex: 1 1 auto; }
   .main > .mantine-Group-root { margin-top: -42px !important; pointer-events: none; }
   .main > .mantine-Group-root button { pointer-events: auto; }
+}
+
+/* Laptops: the email box is as tall as the email (set by the email page itself), so the questions
+   follow right below it with no empty space in between. */
+@media (min-width: 601px) {
+  .main > .website { flex-grow: 0 !important; min-height: 0 !important; }
+  .main > .website > iframe { flex-grow: 0 !important; }
 }
 
 /* Phones: the long scale labels wrap onto two lines, so they need a little more room. */

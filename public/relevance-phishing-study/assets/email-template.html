@@ -4,16 +4,38 @@
     <meta charset="utf-8" />
     <title>Email Stimulus</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Scale the whole email so the longest email fits the box on laptop screens. The scale depends
-         only on the size of the box, never on the email, so every email is shown at the same size. -->
+    <!-- Laptops: scale the email by one factor that depends only on the free height of the window (the
+         same for every email), then make the email box exactly as tall as the email, up to the free
+         height, so no empty space is left between the email and the questions. Phones: unchanged. -->
     <script>
       (function () {
         function fit() {
-          var z = window.innerWidth < 600 ? 1 : Math.max(0.65, Math.min(0.9, window.innerHeight / 700));
-          document.documentElement.style.zoom = String(z);
+          try { fitNow(); } catch (e) { /* the page is closing: nothing to size */ }
         }
-        fit();
+        function fitNow() {
+          var pf = window.frameElement;
+          var de = document.documentElement;
+          if (!pf || window.parent.innerWidth < 601) {
+            de.style.zoom = "1";
+            if (pf) pf.style.removeProperty("height");
+            return;
+          }
+          var pd = window.parent.document;
+          var rb = pd.querySelector(".responseBlock-belowStimulus");
+          var top = pf.getBoundingClientRect().top;
+          var avail = Math.max(240, window.parent.innerHeight - top - (rb ? rb.offsetHeight : 0) - 24);
+          var z = Math.max(0.75, Math.min(1, avail / 520));
+          de.style.zoom = String(z);
+          var need = document.body ? Math.ceil(document.body.getBoundingClientRect().height) + 2 : avail;
+          pf.style.setProperty("height", Math.min(need, avail) + "px", "important");
+        }
+        window.__fitEmail = fit;
         window.addEventListener("resize", fit);
+        window.parent.addEventListener("resize", fit);
+        document.addEventListener("DOMContentLoaded", function () {
+          fit();
+          if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+        });
       })();
     </script>
     <!-- reVISit bridge -->
