@@ -24,13 +24,17 @@
             pf.style.setProperty("height", bodyH() + "px", "important");
             return;
           }
-          // Laptops: one scale per window (never per email), so that the longest email (about 480 px
-          // at normal size) fits in the free height; at least 75% of normal size (72% in windows 700 px tall or less).
+          // Laptops: one scale per window (never per email), so that the longest email fits in the free
+          // height; between 75% (72% in windows 700 px tall or less) and 115% of normal size.
           var pd = window.parent.document;
           var rb = pd.querySelector(".responseBlock-belowStimulus");
           var top = pf.getBoundingClientRect().top;
           var avail = Math.max(240, window.parent.innerHeight - top - (rb ? rb.offsetHeight : 0) - 24);
-          var z = Math.max(window.parent.innerHeight <= 700 ? 0.72 : 0.75, Math.min(1, avail / 480));
+          // Height of the longest of the study's emails at normal size for this width (measured on
+          // 10 Dec 2026, plus 8 px): wider frames wrap into fewer lines, so the email can be larger.
+          var w = window.innerWidth;
+          var longest = w >= 1248 ? 418 : w >= 1100 ? 430 : w >= 800 ? 479 : 558;
+          var z = Math.max(window.parent.innerHeight <= 700 ? 0.72 : 0.75, Math.min(1.15, avail / longest));
           de.style.zoom = String(z);
           pf.style.setProperty("height", Math.min(bodyH(), avail) + "px", "important");
         }
