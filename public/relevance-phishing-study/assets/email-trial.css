@@ -1,26 +1,35 @@
-/* Email pages: keep the rating block compact so the email gets most of the page. */
+/* Email pages: keep the rating block small (about a third of the window) so the email gets most of the page. */
 .responseBlock-belowStimulus .response {
-  margin-bottom: 6px !important;
+  margin-bottom: 7px !important;
 }
 .responseBlock-belowStimulus .mantine-InputWrapper-label,
 .responseBlock-belowStimulus .mantine-InputWrapper-label p {
-  font-size: 14px !important;
-  line-height: 1.3 !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  margin-bottom: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Slider-root {
-  margin-top: 4px !important;
+  height: 30px !important;
+  margin-top: 2px !important;
   margin-bottom: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Slider-markLabel {
-  font-size: 12px !important;
+  font-size: 11px !important;
   margin-top: 0 !important;
 }
-@media (max-width: 600px) {
-  .responseBlock-belowStimulus .mantine-Slider-root { margin-bottom: 18px !important; }
-}
 .responseBlock-belowStimulus .mantine-Textarea-input {
-  min-height: 34px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
   font-size: 13px !important;
+}
+.main > .mantine-Group-root { margin-top: 4px !important; }
+.main > .mantine-Group-root .mantine-Button-root { height: 30px !important; }
+
+/* Phones: the long scale labels wrap onto two lines, so they need a little more room. */
+@media (max-width: 600px) {
+  .responseBlock-belowStimulus .mantine-Slider-root { height: 40px !important; margin-bottom: 20px !important; }
 }
 
 /* Phones: give the email most of the first screen; the questions follow with one scroll. */
