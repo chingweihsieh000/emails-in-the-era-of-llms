@@ -27,6 +27,21 @@
 .main > .mantine-Group-root { margin-top: 4px !important; }
 .main > .mantine-Group-root .mantine-Button-root { height: 30px !important; }
 
+/* Wide screens: each question on one line, text on the left and its scale on the right, so the
+   rating block stays well under 35% of the window even on short laptop screens. Order unchanged. */
+@media (min-width: 1000px) {
+  .responseBlock-belowStimulus .response .mantine-InputWrapper-root {
+    display: grid !important;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+  .responseBlock-belowStimulus .response .mantine-InputWrapper-label { grid-column: 1; }
+  .responseBlock-belowStimulus .response .mantine-InputWrapper-root > :not(.mantine-InputWrapper-label) { grid-column: 2; }
+  .responseBlock-belowStimulus .response { margin-bottom: 12px !important; }
+  .responseBlock-belowStimulus .response .mantine-InputWrapper-label { padding-top: 0 !important; }
+}
+
 /* Phones: the long scale labels wrap onto two lines, so they need a little more room. */
 @media (max-width: 600px) {
   .responseBlock-belowStimulus .mantine-Slider-root { height: 40px !important; margin-bottom: 20px !important; }
