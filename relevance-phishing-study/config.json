@@ -405,12 +405,13 @@
     },
     "security-privacy": {
       "type": "questionnaire",
+      "stylesheetPath": "relevance-phishing-study/assets/security-items.css",
       "withSidebar": false,
       "response": [
         {
           "id": "email-sender",
           "prompt": "I verify the sender’s email address before interacting with an email.",
-          "secondaryText": "For example, checking that the address matches the organisation the email claims to come from.",
+          "secondaryText": "(e.g., does the address match the organisation?)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -444,7 +445,7 @@
         {
           "id": "email-links",
           "prompt": "I verify links in an email before clicking on them.",
-          "secondaryText": "For example, looking at where a link really leads before clicking it, or checking it on a link-checking website.",
+          "secondaryText": "(e.g., hovering to see where it leads)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -478,7 +479,7 @@
         {
           "id": "email-attachments",
           "prompt": "I verify email attachments before opening them.",
-          "secondaryText": "For example, checking the file name and type before opening it, or scanning it with security software.",
+          "secondaryText": "(e.g., checking the file type, or scanning it)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -512,7 +513,7 @@
         {
           "id": "concern-data-collection",
           "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "For example, websites and apps collecting, keeping or sharing data about you and what you do online.",
+          "secondaryText": "(e.g., websites and apps collecting and sharing your data)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -546,7 +547,7 @@
         {
           "id": "verification-tools",
           "prompt": "I use verification tools (e.g., link checkers or email verification services) to assess the legitimacy of emails.",
-          "secondaryText": "For example, a website or installed program that checks a link, a sender address or a whole email.",
+          "secondaryText": "(e.g., a link-checking website or security software)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
