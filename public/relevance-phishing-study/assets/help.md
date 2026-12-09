@@ -6,6 +6,6 @@
 
 **Can I go back?** No. Once you submit an answer, you cannot change it.
 
-**The email does not fit on my screen.** Scroll down inside the email to see all of it. On a phone, landscape mode may help.
+**The email does not fit on my screen.** Scroll down inside the email to see all of it.
 
 **Questions about the study?** Contact ChingWei Hsieh at c.w.hsieh@student.rug.nl.

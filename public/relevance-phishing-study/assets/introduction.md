@@ -23,7 +23,7 @@ Please note that once you **submit** a response to a question, you will **not** 
 
 The survey takes approximately **7–10 minutes** to complete, although this may vary.
 
-For the best experience, we recommend using a **laptop or desktop computer**. If you are using a **mobile device**, rotating it to **landscape mode** may help.
+For the best experience, we recommend using a **laptop or desktop computer**.
 
 ## After you finish
 

@@ -1,7 +1,5 @@
 ## Security & privacy questions
 
-**Recommendation (mobile):** If you’re on a phone, rotating to **landscape** can make the questions easier to read.
-
 On the next page, you’ll see statements about your **general email security and privacy habits**.
 
 ## How to answer

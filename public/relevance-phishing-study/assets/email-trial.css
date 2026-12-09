@@ -22,3 +22,37 @@
   min-height: 34px !important;
   font-size: 13px !important;
 }
+
+/* Wide screens (laptops, desktops, landscape tablets): questions in a column to the right of the
+   email, so the email can use the full height of the window and the page itself does not scroll. */
+@media (min-width: 900px) {
+  .main {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 24px;
+    height: 100dvh;
+    padding-top: 78px !important;  /* 70 px header + 8 px */
+    padding-bottom: 8px !important;
+    box-sizing: border-box;
+  }
+  .main > .responseBlock-aboveStimulus { grid-column: 1 / -1; grid-row: 1; }
+  .main > .website { grid-column: 1; grid-row: 2 / span 2; min-height: 0 !important; height: 100%; }
+  .main > .responseBlock-belowStimulus { grid-column: 2; grid-row: 2; align-self: start; overflow-y: auto; max-height: 100%; }
+  .main > .mantine-Group-root { grid-column: 2; grid-row: 3; }
+  /* The column is narrow: let the long scale labels wrap, as on phones */
+  .responseBlock-belowStimulus .mantine-Slider-markLabel {
+    white-space: normal !important;
+    width: 64px;
+    text-align: center;
+    line-height: 1.15 !important;
+  }
+  .responseBlock-belowStimulus .mantine-Slider-root { margin-bottom: 22px !important; }
+  .responseBlock-belowStimulus .mantine-Textarea-input { min-height: 60px !important; }
+}
+
+/* Narrow screens (phones, portrait tablets): the questions stay below the email. Give the email
+   most of the first screen; the questions follow with one scroll of the page. */
+@media (max-width: 899px) {
+  .main > .website { min-height: max(300px, 70vh) !important; }
+}

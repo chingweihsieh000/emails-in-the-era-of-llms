@@ -549,9 +549,17 @@ export abstract class StorageEngine {
     const currentStage = stageData.currentStage.stageName;
 
     if (isParticipantData(participant)) {
-      // A completed participant reopening the study link on the same device starts over as a new participant
+      // A completed participant reopening the study link on the same device starts over as a new participant,
+      // from the first page. If the address still names a page of the study (e.g. a reload of the thank-you
+      // page), go to the plain study link first, so the new survey does not open in the middle.
       if (participant.completed && !urlParticipantId) {
         await this.clearCurrentParticipantId();
+        const pathParts = typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean) : [];
+        const studyIndex = pathParts.indexOf(this.studyId);
+        if (studyIndex >= 0 && pathParts.length > studyIndex + 1) {
+          window.location.replace(`/${pathParts.slice(0, studyIndex + 1).join('/')}${window.location.search}`);
+          return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
+        }
         return this.initializeParticipantSession(searchParams, config, metadata);
       }
 
