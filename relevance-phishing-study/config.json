@@ -18,7 +18,8 @@
     "logoPath": "revisitAssets/revisitLogoSquare.svg",
     "withProgressBar": true,
     "autoDownloadStudy": false,
-    "withSidebar": false
+    "withSidebar": false,
+    "stylesheetPath": "relevance-phishing-study/assets/study.css"
   },
   "components": {
     "introduction": {
@@ -232,6 +233,10 @@
       "type": "website",
       "path": "relevance-phishing-study/assets/email-template.html",
       "withSidebar": false,
+      "style": {
+        "minHeight": "300px"
+      },
+      "stylesheetPath": "relevance-phishing-study/assets/email-trial.css",
       "responseOrder": "fixed",
       "response": [
         {

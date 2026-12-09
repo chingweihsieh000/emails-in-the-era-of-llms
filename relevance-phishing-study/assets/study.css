@@ -1,0 +1,23 @@
+/* All screens: the invisible box of the last scale label must not stick out past the screen edge
+   (on phones it made the whole page scroll sideways). */
+.mantine-Slider-root { overflow-x: clip; }
+
+/* Small screens (phones): keep the header and rating scales readable. */
+@media (max-width: 600px) {
+  /* Header: logo, progress bar, Help and menu on one line without clipping */
+  .header .studyTitle { display: none; }
+  .header .mantine-Grid-col:first-child { flex: 0 0 auto !important; max-width: none !important; width: auto !important; }
+  .header .mantine-Grid-col:nth-child(2) { flex: 1 1 0 !important; max-width: none !important; }
+  .header .mantine-Grid-col:last-child { flex: 0 0 auto !important; max-width: none !important; width: auto !important; }
+  .header .mantine-Button-root { padding-left: 10px; padding-right: 10px; }
+
+  /* Scale labels: wrap long labels ("Strongly disagree") instead of overlapping */
+  .mantine-Slider-markLabel {
+    white-space: normal !important;
+    width: 56px;
+    text-align: center;
+    line-height: 1.15 !important;
+    font-size: 12px !important;
+  }
+  .mantine-Slider-root { margin-bottom: 18px !important; }
+}
