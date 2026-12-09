@@ -2,6 +2,10 @@
    (on phones it made the whole page scroll sideways). */
 .mantine-Slider-root { overflow-x: clip; }
 
+/* Dropdowns: show every option without scrolling the list (ReVISit caps the list at 200 px,
+   which hid the oldest age ranges). */
+.mantine-Select-options [style*="max-height"] { max-height: 24rem !important; }
+
 /* Small screens (phones): keep the header and rating scales readable. */
 @media (max-width: 600px) {
   /* Header: logo, progress bar, Help and menu on one line without clipping */
