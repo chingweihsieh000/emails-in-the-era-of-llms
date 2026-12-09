@@ -37,6 +37,10 @@ After completing the survey, you will see a brief summary of your responses.
 - You may **stop participating at any time**. If you stop before completing the survey, your responses will **not be used**.
 - If you have questions about the study, contact ChingWei Hsieh at c.w.hsieh@student.rug.nl.
 
+## Ethical approval
+
+This study is part of a research project that has received ethical clearance from the Research Ethics Committee of the Faculty of Science and Engineering, University of Groningen (reference FSE.EC26023). If you have questions or concerns about your rights as a research participant or about the conduct of the research team, please contact the FSE Research Ethics Committee at ethics.fse@rug.nl.
+
 ## Informed consent
 
 Hereby I, the participant, declare that:
