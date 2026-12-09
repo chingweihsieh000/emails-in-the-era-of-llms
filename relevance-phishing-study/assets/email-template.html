@@ -15,19 +15,24 @@
         function fitNow() {
           var pf = window.frameElement;
           var de = document.documentElement;
-          if (!pf || window.parent.innerWidth < 601) {
+          if (!pf) return;
+          var bodyH = function () { return Math.ceil(document.body.getBoundingClientRect().height) + 2; };
+          if (window.parent.innerWidth < 601) {
+            // Phones: no scaling; the email box is as tall as the whole email, so the page scrolls once
+            // and the email itself never needs its own scrolling.
             de.style.zoom = "1";
-            if (pf) pf.style.removeProperty("height");
+            pf.style.setProperty("height", bodyH() + "px", "important");
             return;
           }
+          // Laptops: one scale per window (never per email), so that the longest email (about 480 px
+          // at normal size) fits in the free height; at least 75% of normal size (72% in windows 700 px tall or less).
           var pd = window.parent.document;
           var rb = pd.querySelector(".responseBlock-belowStimulus");
           var top = pf.getBoundingClientRect().top;
           var avail = Math.max(240, window.parent.innerHeight - top - (rb ? rb.offsetHeight : 0) - 24);
-          var z = Math.max(0.75, Math.min(1, avail / 520));
+          var z = Math.max(window.parent.innerHeight <= 700 ? 0.72 : 0.75, Math.min(1, avail / 480));
           de.style.zoom = String(z);
-          var need = document.body ? Math.ceil(document.body.getBoundingClientRect().height) + 2 : avail;
-          pf.style.setProperty("height", Math.min(need, avail) + "px", "important");
+          pf.style.setProperty("height", Math.min(bodyH(), avail) + "px", "important");
         }
         window.__fitEmail = fit;
         window.addEventListener("resize", fit);
@@ -171,6 +176,31 @@
         height: auto;
         border-radius: 4px;
         border: 1px solid #e5e7eb;
+      }
+      /* Laptops: wider card and tighter spacing (same text size), so every email fits without scrolling */
+      @media (min-width: 601px) {
+        body {
+          padding: 6px 24px;
+        }
+        .container {
+          max-width: 1200px;
+        }
+        .subject {
+          padding: 10px 20px;
+        }
+        .header {
+          padding: 8px 20px;
+        }
+        .body {
+          padding: 10px 20px;
+          line-height: 1.45;
+        }
+        .body p {
+          margin: 0 0 8px;
+        }
+        .attachments {
+          padding: 0 20px 8px;
+        }
       }
       /* Phones: less grey margin, sender on its own line */
       @media (max-width: 600px) {

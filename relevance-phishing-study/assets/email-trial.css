@@ -41,11 +41,18 @@
   .main > .mantine-Group-root button { pointer-events: auto; }
 }
 
-/* Laptops: the email box is as tall as the email (set by the email page itself), so the questions
-   follow right below it with no empty space in between. */
-@media (min-width: 601px) {
-  .main > .website { flex-grow: 0 !important; min-height: 0 !important; }
-  .main > .website > iframe { flex-grow: 0 !important; }
+/* The email box is as tall as the email (set by the email page itself), so the questions follow
+   right below it with no empty space in between. */
+.main > .website { flex-grow: 0 !important; min-height: 0 !important; }
+.main > .website > iframe { flex-grow: 0 !important; }
+
+/* Short laptop windows (700 px tall or less): slightly tighter rating block so the email still fits. */
+@media (min-width: 601px) and (max-height: 700px) {
+  .responseBlock-belowStimulus .response { margin-bottom: 5px !important; }
+  .responseBlock-belowStimulus .mantine-InputWrapper-label,
+  .responseBlock-belowStimulus .mantine-InputWrapper-label p { font-size: 14px !important; }
+  .responseBlock-belowStimulus .mantine-Slider-root { height: 32px !important; margin-top: 2px !important; }
+  .responseBlock-belowStimulus .mantine-Slider-markLabel { font-size: 12px !important; }
 }
 
 /* Phones: the long scale labels wrap onto two lines, so they need a little more room. */
@@ -53,7 +60,3 @@
   .responseBlock-belowStimulus .mantine-Slider-root { height: 40px !important; margin-bottom: 20px !important; }
 }
 
-/* Phones: give the email most of the first screen; the questions follow with one scroll. */
-@media (max-width: 600px) {
-  .main > .website { min-height: max(300px, 70vh) !important; }
-}
