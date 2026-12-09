@@ -1,7 +1,7 @@
 /* Email pages: rating block below the email, same font sizes as before, tighter spacing,
    so it takes about a third of the window and the email gets the rest. */
 .responseBlock-belowStimulus .response {
-  margin-bottom: 4px !important;
+  margin-bottom: 10px !important;
 }
 .responseBlock-belowStimulus .mantine-InputWrapper-label,
 .responseBlock-belowStimulus .mantine-InputWrapper-label p {
@@ -11,7 +11,7 @@
 }
 .responseBlock-belowStimulus .mantine-Slider-root {
   height: 32px !important;
-  margin-top: 2px !important;
+  margin-top: 4px !important;
   margin-bottom: 0 !important;
 }
 .responseBlock-belowStimulus .mantine-Slider-markLabel {
@@ -37,7 +37,7 @@
   }
   .responseBlock-belowStimulus .response:last-child .mantine-InputWrapper-label { white-space: nowrap; flex: 0 0 auto; }
   .responseBlock-belowStimulus .response:last-child .mantine-InputWrapper-root > :not(.mantine-InputWrapper-label) { flex: 1 1 auto; }
-  .main > .mantine-Group-root { margin-top: -36px !important; pointer-events: none; }
+  .main > .mantine-Group-root { margin-top: -42px !important; pointer-events: none; }
   .main > .mantine-Group-root button { pointer-events: auto; }
 }
 
