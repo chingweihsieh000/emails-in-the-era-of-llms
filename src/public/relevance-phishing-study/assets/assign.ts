@@ -16,7 +16,7 @@
  *   3. The 6 emails are shown in random order.
  *
  * Relevance is not used to choose the emails; it is rated on every email page
- * ("The content of this email is personally relevant to me."). The plan is deterministic for a given participant
+ * ("The content of this email is relevant to me."). The plan is deterministic for a given participant
  * (seeded by the start time of the instructions page), so it is identical on every call.
  *
  * The chosen topic and category, the rotation and the position are passed as parameters
