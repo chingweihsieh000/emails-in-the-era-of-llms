@@ -305,7 +305,7 @@
         },
         {
           "id": "relevance-judgment",
-          "prompt": "The content of this email is relevant to me.",
+          "prompt": "The content of this email could potentially be relevant to me.",
           "location": "belowStimulus",
           "type": "slider",
           "options": [
