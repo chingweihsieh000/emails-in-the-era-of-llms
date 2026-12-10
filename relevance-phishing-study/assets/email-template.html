@@ -11,7 +11,7 @@
       (function () {
         // Height of the longest of the study's emails at normal size for a given pane width
         // (measured on 10 Dec 2026 at 601-1248 px wide, plus 8 px).
-        var BANDS = [[1248, 418], [1100, 430], [800, 479], [700, 500], [0, 680]];
+        var BANDS = [[1100, 486], [700, 542], [0, 657]];
         function longestAt(w) {
           for (var i = 0; i < BANDS.length; i++) if (w >= BANDS[i][0]) return BANDS[i][1];
           return BANDS[BANDS.length - 1][1];
@@ -191,10 +191,10 @@
         }
         .body {
           padding: 10px 20px;
-          line-height: 1.45;
+          line-height: 1.5;
         }
         .body p {
-          margin: 0 0 8px;
+          margin: 0 0 14px;
         }
         .attachments {
           padding: 0 20px 8px;

@@ -411,7 +411,7 @@
         {
           "id": "email-sender",
           "prompt": "I verify the sender’s email address before interacting with an email.",
-          "secondaryText": "(e.g., does the address match the organisation?)",
+          "secondaryText": "(e.g., checking that the address matches the organisation, or using an email address verification service)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -479,7 +479,7 @@
         {
           "id": "email-attachments",
           "prompt": "I verify email attachments before opening them.",
-          "secondaryText": "(e.g., checking the file type, or scanning it)",
+          "secondaryText": "(e.g., checking file types, or scanning them)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -513,7 +513,7 @@
         {
           "id": "concern-data-collection",
           "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "(e.g., when websites, apps or online shops ask for or record your personal details)",
+          "secondaryText": "(e.g., when websites, apps or online shops ask for your personal details)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -546,8 +546,8 @@
         },
         {
           "id": "verification-tools",
-          "prompt": "I use verification tools (e.g., link checkers or email verification services) to assess the legitimacy of emails.",
-          "secondaryText": "(e.g., a link-checking website such as VirusTotal)",
+          "prompt": "I use verification tools to assess the legitimacy of emails.",
+          "secondaryText": "(e.g., running a scan yourself, or link-checking websites such as VirusTotal)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -580,7 +580,8 @@
         },
         {
           "id": "llm-email-use",
-          "prompt": "I use AI-based tools (e.g., ChatGPT) to write or edit emails.",
+          "prompt": "I use AI-based tools to write or edit emails.",
+          "secondaryText": "(e.g., ChatGPT)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",

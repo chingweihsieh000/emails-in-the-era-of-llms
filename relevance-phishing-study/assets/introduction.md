@@ -39,7 +39,7 @@ After completing the survey, you will see a brief summary of your responses.
 
 ## Ethical approval
 
-This study is part of a research project that has received ethical clearance from the Research Ethics Committee of the Faculty of Science and Engineering, University of Groningen (reference FSE.EC26023). If you have questions or concerns about your rights as a research participant or about the conduct of the research team, please contact the FSE Research Ethics Committee at ethics.fse@rug.nl.
+This study is part of a research project that has received ethical clearance (FSE.EC26023) from the Research Ethics Committee of the Faculty of Science and Engineering, University of Groningen. If you have questions or concerns about your rights as a research participant or about the conduct of the research team, please contact the committee at ethics.fse@rug.nl.
 
 ## Informed consent
 
