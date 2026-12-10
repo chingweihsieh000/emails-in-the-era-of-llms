@@ -513,7 +513,7 @@
         {
           "id": "concern-data-collection",
           "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "(e.g., websites and apps collecting and sharing your data)",
+          "secondaryText": "(e.g., when websites, apps or online shops ask for or record your personal details)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -547,7 +547,7 @@
         {
           "id": "verification-tools",
           "prompt": "I use verification tools (e.g., link checkers or email verification services) to assess the legitimacy of emails.",
-          "secondaryText": "(e.g., a link-checking website or security software)",
+          "secondaryText": "(e.g., a link-checking website such as VirusTotal)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
