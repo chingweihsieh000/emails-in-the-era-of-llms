@@ -1,5 +1,5 @@
 import {
-  Suspense, useEffect, useMemo, useRef, useState,
+  lazy, Suspense, useEffect, useMemo, useRef, useState,
 } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -28,15 +28,18 @@ import { TrainingFailed } from '../components/TrainingFailed';
 import { ResourceNotFound } from '../ResourceNotFound';
 import { TimedOut } from '../components/TimedOut';
 import { findBlockForStep } from '../utils/getSequenceFlatMap';
-import { VegaController, VegaProvState } from './VegaController';
+import type { VegaProvState } from './VegaController';
 import { useIsAnalysis } from '../store/hooks/useIsAnalysis';
-import { VideoController } from './VideoController';
 import { studyComponentToIndividualComponent } from '../utils/handleComponentInheritance';
 import { useFetchStylesheet } from '../utils/fetchStylesheet';
-import { ScreenRecordingReplay } from '../components/screenRecording/ScreenRecordingReplay';
 import { useScreenRecordingContext } from '../store/hooks/useScreenRecording';
 import { decryptIndex, encryptIndex } from '../utils/encryptDecryptIndex';
 import { useRecordingConfig } from '../store/hooks/useRecordingConfig';
+
+// Large parts that most studies do not use are downloaded only when needed
+const VegaController = lazy(() => import('./VegaController').then((m) => ({ default: m.VegaController })));
+const VideoController = lazy(() => import('./VideoController').then((m) => ({ default: m.VideoController })));
+const ScreenRecordingReplay = lazy(() => import('../components/screenRecording/ScreenRecordingReplay').then((m) => ({ default: m.ScreenRecordingReplay })));
 
 // current active stimuli presented to the user
 export function ComponentController() {
@@ -295,7 +298,7 @@ export function ComponentController() {
   const instructionLocation = currentConfig.instructionLocation ?? studyConfig.uiConfig.instructionLocation ?? 'sidebar';
   const instructionInSideBar = instructionLocation === 'sidebar';
 
-  if (studyHasScreenRecording && isAnalysis && analysisCanPlayScreenRecording) return <ScreenRecordingReplay key={`${currentStep}-stimulus`} />;
+  if (studyHasScreenRecording && isAnalysis && analysisCanPlayScreenRecording) return <Suspense fallback={null}><ScreenRecordingReplay key={`${currentStep}-stimulus`} /></Suspense>;
 
   return (
     <>

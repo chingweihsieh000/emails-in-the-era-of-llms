@@ -9,3 +9,5 @@ On the next pages, you’ll be shown a series of emails (6). The next page is a 
 - If the email isn’t fully visible, scroll down to view the entire message.
 
 Below each email, you’ll find a set of **statements**. Please rate each statement on a **1–5 scale** (Strongly disagree → Strongly agree) based on how you perceive the email.
+
+Each slider starts at **3 (Neutral)**. Move it if you feel differently, or leave it at 3 if Neutral is your answer.

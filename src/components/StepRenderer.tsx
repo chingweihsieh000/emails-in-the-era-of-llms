@@ -1,7 +1,7 @@
 import { AppShell, Button, Flex } from '@mantine/core';
 import { Outlet } from 'react-router';
 import {
-  useEffect, useMemo, useRef,
+  lazy, Suspense, useEffect, useMemo, useRef,
   useState,
 } from 'react';
 import debounce from 'lodash.debounce';
@@ -15,7 +15,6 @@ import { EventType } from '../store/types';
 import { useStudyConfig } from '../store/hooks/useStudyConfig';
 import { WindowEventsContext } from '../store/hooks/useWindowEvents';
 import { useStoreSelector, useStoreDispatch, useStoreActions } from '../store/store';
-import { AnalysisFooter } from './interface/AnalysisFooter';
 import { useIsAnalysis } from '../store/hooks/useIsAnalysis';
 import { studyComponentToIndividualComponent } from '../utils/handleComponentInheritance';
 import { useCurrentComponent } from '../routes/utils';
@@ -23,6 +22,8 @@ import { ResolutionWarning } from './interface/ResolutionWarning';
 import { useFetchStylesheet } from '../utils/fetchStylesheet';
 import { ScreenRecordingContext, useScreenRecording } from '../store/hooks/useScreenRecording';
 import { ScreenRecordingRejection } from './interface/ScreenRecordingRejection';
+
+const AnalysisFooter = lazy(() => import('./interface/AnalysisFooter').then((m) => ({ default: m.AnalysisFooter })));
 
 export function StepRenderer() {
   const windowEvents = useRef<EventType[]>([]);
@@ -171,7 +172,7 @@ export function StepRenderer() {
             </AppShell.Main>
           </Flex>
           {isAnalysis && (
-          <AnalysisFooter setHasAudio={setHasAudio} />
+          <Suspense fallback={null}><AnalysisFooter setHasAudio={setHasAudio} /></Suspense>
           )}
         </AppShell>
       </ScreenRecordingContext.Provider>

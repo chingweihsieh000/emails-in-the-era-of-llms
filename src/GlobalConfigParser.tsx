@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react';
+import {
+  lazy, Suspense, useEffect, useState,
+} from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { ModalsProvider } from '@mantine/modals';
-import { AppShell } from '@mantine/core';
+import { AppShell, LoadingOverlay } from '@mantine/core';
 import { ConfigSwitcher } from './components/ConfigSwitcher';
 import { Shell } from './components/Shell';
 import { parseGlobalConfig } from './parser/parser';
 import {
   GlobalConfig, Nullable, ParsedConfig, StudyConfig,
 } from './parser/types';
-import { StudyAnalysisTabs } from './analysis/individualStudy/StudyAnalysisTabs';
 import { PREFIX } from './utils/Prefix';
 import { ProtectedRoute } from './ProtectedRoute';
 import { Login } from './Login';
 import { AuthProvider } from './store/hooks/useAuth';
-import { GlobalSettings } from './components/settings/GlobalSettings';
 import { NavigateWithParams } from './utils/NavigateWithParams';
 import { AppHeader } from './analysis/interface/AppHeader';
 import { fetchStudyConfigs } from './utils/fetchConfig';
@@ -21,6 +21,10 @@ import { initializeStorageEngine } from './storage/initialize';
 import { useStorageEngine } from './storage/storageEngineHooks';
 import { PageTitle } from './utils/PageTitle';
 import { isCloudStorageEngine } from './storage/engines/utils';
+
+// The admin pages are downloaded only when they are opened, so participants do not wait for them
+const GlobalSettings = lazy(() => import('./components/settings/GlobalSettings').then((m) => ({ default: m.GlobalSettings })));
+const StudyAnalysisTabs = lazy(() => import('./analysis/individualStudy/StudyAnalysisTabs').then((m) => ({ default: m.StudyAnalysisTabs })));
 
 async function fetchGlobalConfigArray() {
   const globalFile = await fetch(`${PREFIX}global.json`);
@@ -116,9 +120,11 @@ export function GlobalConfigParser() {
                       padding="md"
                       header={{ height: 70 }}
                     >
-                      <StudyAnalysisTabs
-                        globalConfig={globalConfig}
-                      />
+                      <Suspense fallback={<LoadingOverlay visible />}>
+                        <StudyAnalysisTabs
+                          globalConfig={globalConfig}
+                        />
+                      </Suspense>
                     </AppShell>
                   </ProtectedRoute>
                 </>
@@ -139,7 +145,7 @@ export function GlobalConfigParser() {
                   >
                     <AppHeader studyIds={globalConfig.configsList} />
                     <AppShell.Main>
-                      <GlobalSettings />
+                      <Suspense fallback={<LoadingOverlay visible />}><GlobalSettings /></Suspense>
                     </AppShell.Main>
                   </AppShell>
                 </ProtectedRoute>

@@ -31,8 +31,9 @@ export function useCurrentStep() {
   return decryptIndex(index);
 }
 
+// Only this study's own code: the demo studies would make the first download several times larger
 const modules = import.meta.glob(
-  '../public/**/*.{mjs,js,mts,ts,jsx,tsx}',
+  '../public/relevance-phishing-study/**/*.{mjs,js,mts,ts,jsx,tsx}',
   { eager: true },
 );
 

@@ -9,8 +9,9 @@ import { useStoreDispatch, useStoreActions } from '../store/store';
 import { useCurrentIdentifier } from '../routes/utils';
 import { ErrorBoundary } from './ErrorBoundary';
 
+// Only this study's own code: the demo studies would make the first download several times larger
 const modules = import.meta.glob(
-  '../public/**/*.{mjs,js,mts,ts,jsx,tsx}',
+  '../public/relevance-phishing-study/**/*.{mjs,js,mts,ts,jsx,tsx}',
   { eager: true },
 );
 

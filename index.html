@@ -31,9 +31,51 @@
       }(window.location))
     </script>
 
+    <!-- Loading message, shown before the app itself is downloaded and until the first page is ready -->
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 9999; background: #fff; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box;
+        font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #343a40; text-align: center; }
+      #boot p { margin: 0; max-width: 360px; }
+      #boot-spinner { width: 36px; height: 36px; border: 4px solid #d0ebff; border-top-color: #228be6; border-radius: 50%;
+        animation: boot-spin 1s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+    <script type="text/javascript">
+      // After an update, a saved copy of this page can ask for an app file that no longer exists: reload once.
+      window.addEventListener('error', function (e) {
+        if (!e.target || e.target.tagName !== 'SCRIPT') return;
+        var tried = false;
+        try { tried = sessionStorage.getItem('boot-reload') === '1'; sessionStorage.setItem('boot-reload', '1'); } catch (x) { tried = true; }
+        if (!tried) { window.location.reload(); return; }
+        var t = document.getElementById('boot-text');
+        var spinner = document.getElementById('boot-spinner');
+        if (spinner) spinner.remove();
+        if (t) t.textContent = 'The page could not be loaded. Please check your internet connection, then close this window and open the link again.';
+      }, true);
+    </script>
   </head>
   <body style="margin: 0;">
+    <div id="boot" role="status">
+      <div id="boot-spinner"></div>
+      <p id="boot-text">The page is loading. This can take up to a minute. As long as you see this message it is working, so please keep this window open.</p>
+      <noscript><p>Please turn on JavaScript in your browser to open this page.</p></noscript>
+    </div>
     <div id="root"></div>
+    <script type="text/javascript">
+      // Take the message away as soon as the app shows its first real content
+      (function () {
+        var root = document.getElementById('root');
+        var observer = new MutationObserver(function () {
+          if (!root.querySelector('main, h1, h2, h3, h4, p, button')) return;
+          observer.disconnect();
+          var boot = document.getElementById('boot');
+          if (boot) boot.remove();
+          try { sessionStorage.removeItem('boot-reload'); } catch (x) { /* storage not available */ }
+        });
+        observer.observe(root, { childList: true, subtree: true });
+      }());
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

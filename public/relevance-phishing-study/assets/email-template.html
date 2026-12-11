@@ -339,9 +339,9 @@
       function renderError(message) {
         const subject = document.getElementById("subject");
         const bodyEl = document.getElementById("body");
-        if (subject) subject.textContent = "Error loading email";
+        if (subject) subject.textContent = "This email could not be loaded";
         if (bodyEl)
-          bodyEl.innerHTML = `<p style="color:#b91c1c"><strong>Error:</strong> ${message}</p>`;
+          bodyEl.innerHTML = `<p style="color:#b91c1c">Please reload this page before you answer.</p>`;
         console.error("[email-template]", message);
       }
 
