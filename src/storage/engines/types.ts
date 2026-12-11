@@ -112,6 +112,8 @@ export abstract class StorageEngine {
   // The sequence array as read when the page opened, so it is not downloaded twice
   private loadedSequenceArray: Sequence[] | null = null;
 
+  private verifyingCompletion = false;
+
   protected studyId: string | undefined;
 
   protected currentParticipantId: string | undefined;
@@ -561,11 +563,11 @@ export abstract class StorageEngine {
       throw new Error('Participant not initialized');
     }
 
-    // Check if the participant has already been initialized
     if (this.studyId === undefined) {
       throw new Error('Study ID is not set');
     }
 
+    // Check if the participant has already been initialized
     const [participant, modes, stageData] = await Promise.all([
       this._getFromStorage(
         `participants/${this.currentParticipantId}`,
@@ -908,7 +910,21 @@ export abstract class StorageEngine {
   }
 
   // Verifies if the current participant has completed the study. Checks that the throttled answers are saved and marks the participant as complete if so.
-  async verifyCompletion() {
+  // The last page calls this every two seconds. Only one check runs at a time, so a repeated save can never
+  // land after the participant was marked as completed and undo that.
+  async verifyCompletion(): Promise<boolean> {
+    if (this.verifyingCompletion) {
+      return false;
+    }
+    this.verifyingCompletion = true;
+    try {
+      return await this._verifyCompletion();
+    } finally {
+      this.verifyingCompletion = false;
+    }
+  }
+
+  private async _verifyCompletion(): Promise<boolean> {
     await this.verifyStudyDatabase();
 
     if (!this.studyId) {
@@ -959,6 +975,8 @@ export abstract class StorageEngine {
       return true;
     }
 
+    // The stored answers are not the latest ones (an upload failed or arrived late): save them again
+    await this._saveAnswers();
     return false;
   }
 
