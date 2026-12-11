@@ -57,3 +57,23 @@
   .main > .mantine-Group-root { margin-top: -38px !important; pointer-events: none; }
   .main > .mantine-Group-root button { pointer-events: auto; }
 }
+
+/* An email that was already rated (reached with the browser's Back button) is locked; say so. The
+   short delay keeps the note from flashing while an answer is being saved. */
+.responseBlock-belowStimulus:has(.mantine-Slider-root [data-disabled])::before {
+  content: "You have already rated this email, so the answers can no longer be changed. Press Next to continue.";
+  display: block;
+  overflow: hidden;
+  background: #fff3cd;
+  color: #664d03;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  animation: locked-note 0.1s 1s both;
+}
+@keyframes locked-note {
+  from { max-height: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; opacity: 0; }
+  to { max-height: 120px; opacity: 1; }
+}
