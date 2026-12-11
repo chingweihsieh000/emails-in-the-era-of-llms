@@ -115,9 +115,10 @@ export function useNextStep() {
           ...toSave,
         }),
       );
-      // Update database
+      // Update database. The dispatch above is not in `answers` yet, so add the page just finished;
+      // without it, reloading the page would lose that answer.
       if (storageEngine) {
-        storageEngine.saveAnswers({ ...answers });
+        storageEngine.saveAnswers({ ...answers, [identifier]: toSave });
       }
       storeDispatch(setReactiveAnswers({}));
       storeDispatch(setMatrixAnswersCheckbox(null));

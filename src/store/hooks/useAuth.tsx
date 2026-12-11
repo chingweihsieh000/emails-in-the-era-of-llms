@@ -112,6 +112,18 @@ export function AuthProvider({ children } : { children: ReactNode }) {
 
     // Handle auth state changes for Firebase
     const handleAuthStateChanged = async (cloudUser: StoredUser | null) => {
+      // Participants are signed in anonymously (no email), so they can never be an admin. Skip the admin
+      // check for them: it shows the loading screen again, which restarts the study while it is opening.
+      if (cloudUser && !cloudUser.email) {
+        setUser({
+          user: cloudUser,
+          determiningStatus: false,
+          isAdmin: false,
+          adminVerification: true,
+        });
+        return;
+      }
+
       // Reset the user. This also gets called on signOut
       setUser((prevUser) => ({
         user: prevUser.user,

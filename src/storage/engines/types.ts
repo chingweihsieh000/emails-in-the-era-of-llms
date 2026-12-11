@@ -109,6 +109,9 @@ export abstract class StorageEngine {
 
   protected collectionPrefix = import.meta.env.DEV ? 'dev-' : 'prod-';
 
+  // The sequence array as read when the page opened, so it is not downloaded twice
+  private loadedSequenceArray: Sequence[] | null = null;
+
   protected studyId: string | undefined;
 
   protected currentParticipantId: string | undefined;
@@ -351,12 +354,25 @@ export abstract class StorageEngine {
     const configHash = await hash(JSON.stringify(config));
 
     // Push the config to storage and cache it, since it won't change
-    await this._pushToStorage(
-      `configs/${configHash}`,
-      'config',
-      config,
-    );
-    await this._cacheStorageObject(`configs/${configHash}`, 'config');
+    const pushConfig = async () => {
+      await this._pushToStorage(
+        `configs/${configHash}`,
+        'config',
+        config,
+      );
+      await this._cacheStorageObject(`configs/${configHash}`, 'config');
+    };
+
+    // Same config as last time: it is already stored. Only check that in the background, so the
+    // participant does not wait for it and visitors at the same time do not all upload the same file.
+    if (currentConfigHash === configHash) {
+      this._getFromStorage(`configs/${configHash}`, 'config')
+        .then((stored) => (stored && Object.keys(stored).length > 0 ? undefined : pushConfig()))
+        .catch((e) => console.warn('Could not check the stored config:', e));
+      return;
+    }
+
+    await pushConfig();
 
     // Clear sequence array and current participant data if the config has changed
     if (currentConfigHash && currentConfigHash !== configHash) {
@@ -434,10 +450,12 @@ export abstract class StorageEngine {
     if (this.studyId === undefined) {
       throw new Error('Study ID is not set');
     }
-    let sequenceAssignments = await this.getAllSequenceAssignments(this.studyId);
-
-    const modes = await this.getModes(this.studyId);
-    const stageData = await this.getStageData(this.studyId);
+    const [existingAssignments, modes, stageData] = await Promise.all([
+      this.getAllSequenceAssignments(this.studyId),
+      this.getModes(this.studyId),
+      this.getStageData(this.studyId),
+    ]);
+    let sequenceAssignments = existingAssignments;
     const currentStage = stageData.currentStage.stageName;
 
     // Find all rejected documents
@@ -486,7 +504,7 @@ export abstract class StorageEngine {
     sequenceAssignments = await this.getAllSequenceAssignments(this.studyId);
 
     // Get the latin square
-    const sequenceArray = await this.getSequenceArray();
+    const sequenceArray = this.loadedSequenceArray ?? await this.getSequenceArray();
     if (!sequenceArray) {
       throw new Error('Latin square not initialized');
     }
@@ -518,6 +536,16 @@ export abstract class StorageEngine {
     return { currentRow, creationIndex };
   }
 
+  // If the address names a page inside the study, reloads at the plain study link and returns true.
+  private goToStudyLink(): boolean {
+    if (typeof window === 'undefined' || this.studyId === undefined) return false;
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const studyIndex = pathParts.indexOf(this.studyId);
+    if (studyIndex < 0 || pathParts.length <= studyIndex + 1) return false;
+    window.location.replace(`/${pathParts.slice(0, studyIndex + 1).join('/')}${window.location.search}`);
+    return true;
+  }
+
   // Initializes or resumes a participant session for the given studyId. This will create a new participant data object if it does not exist, or update the existing one.
   async initializeParticipantSession(
     searchParams: Record<string, string>,
@@ -534,18 +562,18 @@ export abstract class StorageEngine {
     }
 
     // Check if the participant has already been initialized
-    const participant = await this._getFromStorage(
-      `participants/${this.currentParticipantId}`,
-      'participantData',
-    );
-
     if (this.studyId === undefined) {
       throw new Error('Study ID is not set');
     }
 
-    // Get modes
-    const modes = await this.getModes(this.studyId);
-    const stageData = await this.getStageData(this.studyId);
+    const [participant, modes, stageData] = await Promise.all([
+      this._getFromStorage(
+        `participants/${this.currentParticipantId}`,
+        'participantData',
+      ),
+      this.getModes(this.studyId),
+      this.getStageData(this.studyId),
+    ]);
     const currentStage = stageData.currentStage.stageName;
 
     if (isParticipantData(participant)) {
@@ -554,10 +582,7 @@ export abstract class StorageEngine {
       // page), go to the plain study link first, so the new survey does not open in the middle.
       if (participant.completed && !urlParticipantId) {
         await this.clearCurrentParticipantId();
-        const pathParts = typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean) : [];
-        const studyIndex = pathParts.indexOf(this.studyId);
-        if (studyIndex >= 0 && pathParts.length > studyIndex + 1) {
-          window.location.replace(`/${pathParts.slice(0, studyIndex + 1).join('/')}${window.location.search}`);
+        if (this.goToStudyLink()) {
           return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
         }
         return this.initializeParticipantSession(searchParams, config, metadata);
@@ -567,6 +592,13 @@ export abstract class StorageEngine {
       this.participantData = participant;
       return participant;
     }
+
+    // A new participant always starts at the first page, also when the address names a later page (a link
+    // copied in the middle of the survey, or a page left open while the survey was updated).
+    if (!urlParticipantId && this.goToStudyLink()) {
+      return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
+    }
+
     // Initialize participant
     const participantConfigHash = await hash(JSON.stringify(config));
     const { currentRow, creationIndex } = await this._getSequence();
@@ -1039,13 +1071,15 @@ export abstract class StorageEngine {
       'sequenceArray',
     );
 
-    return Array.isArray(sequenceArrayDocData) ? sequenceArrayDocData : null;
+    this.loadedSequenceArray = Array.isArray(sequenceArrayDocData) ? sequenceArrayDocData : null;
+    return this.loadedSequenceArray;
   }
 
   // Sets the sequence array in the storage engine.
   async setSequenceArray(latinSquare: Sequence[]) {
     await this.verifyStudyDatabase();
 
+    this.loadedSequenceArray = null;
     await this._pushToStorage('', 'sequenceArray', latinSquare);
   }
 

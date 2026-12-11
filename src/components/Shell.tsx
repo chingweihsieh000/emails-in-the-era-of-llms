@@ -116,14 +116,15 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
           ip: ip.ip,
         };
 
-        const participantSession = await storageEngine.initializeParticipantSession(
-          searchParamsObject,
-          activeConfig,
-          metadata,
-          participantId || urlParticipantId,
-        );
-
-        const modes = await storageEngine.getModes(studyId);
+        const [participantSession, modes] = await Promise.all([
+          storageEngine.initializeParticipantSession(
+            searchParamsObject,
+            activeConfig,
+            metadata,
+            participantId || urlParticipantId,
+          ),
+          storageEngine.getModes(studyId),
+        ]);
         const activeHash = await hash(JSON.stringify(activeConfig));
 
         let participantConfig = activeConfig;
