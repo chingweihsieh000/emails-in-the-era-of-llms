@@ -44,7 +44,8 @@
     <script type="text/javascript">
       // After an update, a saved copy of this page can ask for an app file that no longer exists: reload once.
       window.addEventListener('error', function (e) {
-        if (!e.target || e.target.tagName !== 'SCRIPT') return;
+        // Only the app file of this page, and only while it is still loading: other scripts may fail harmlessly
+        if (!e.target || e.target.tagName !== 'SCRIPT' || e.target.type !== 'module' || !document.getElementById('boot')) return;
         var tried = false;
         try { tried = sessionStorage.getItem('boot-reload') === '1'; sessionStorage.setItem('boot-reload', '1'); } catch (x) { tried = true; }
         if (!tried) { window.location.reload(); return; }
@@ -76,6 +77,11 @@
           try { sessionStorage.removeItem('boot-reload'); } catch (x) { /* storage not available */ }
         });
         observer.observe(root, { childList: true, subtree: true });
+        // Something is wrong when nothing has appeared after two minutes
+        setTimeout(function () {
+          var t = document.getElementById('boot-text');
+          if (t) t.textContent = 'This is taking longer than usual. Please check your internet connection and reload this page.';
+        }, 120000);
       }());
     </script>
   </body>
