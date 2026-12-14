@@ -217,7 +217,7 @@
       },
       "withSidebar": false,
       "instructionLocation": "aboveStimulus",
-      "instruction": "**Practice email.** This is an example to get used to the email viewer. You can scroll, open the sender details and look at links. This email is not rated. Click Next when you are ready to start.",
+      "instruction": "**Practice email.** This is an example to familiarize yourself with the email viewer. This email is not rated. Click Next when you are ready to start.",
       "response": [
         {
           "id": "events",
@@ -445,7 +445,7 @@
         {
           "id": "email-links",
           "prompt": "I verify links in an email before clicking on them.",
-          "secondaryText": "(e.g., hovering to see where it leads)",
+          "secondaryText": "(e.g., hovering over a link to see where it leads)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -513,7 +513,7 @@
         {
           "id": "concern-data-collection",
           "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "(e.g., when websites, apps or online shops ask for your personal details)",
+          "secondaryText": "(e.g., data such as your search history, location, browsing activity or cookies)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -547,7 +547,7 @@
         {
           "id": "verification-tools",
           "prompt": "I use verification tools to assess the legitimacy of emails.",
-          "secondaryText": "(e.g., running a scan yourself, or link-checking websites such as VirusTotal)",
+          "secondaryText": "(e.g., ChatGPT, or asking someone you know)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -619,7 +619,7 @@
       "response": [
         {
           "id": "feedback-text",
-          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to proceed. The next page will show your score summary, and the study is not finished until you complete that final step.",
+          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to submit your answers and finish the study.",
           "required": false,
           "location": "aboveStimulus",
           "type": "longText",
@@ -632,7 +632,7 @@
       "type": "website",
       "path": "relevance-phishing-study/assets/results.html",
       "withSidebar": false,
-      "instruction": "Your responses are not submitted yet. Please click Next to register your answers and finish the study.",
+      "instruction": "Your responses are not submitted yet. Please click Next to continue to the last page and finish the study.",
       "withProgressBar": true,
       "responseOrder": "fixed",
       "response": [
@@ -673,8 +673,8 @@
       "email-aspects",
       "security-instructions",
       "security-privacy",
-      "feedback",
-      "results-summary"
+      "results-summary",
+      "feedback"
     ]
   }
 }

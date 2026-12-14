@@ -237,18 +237,32 @@ export function ComponentController() {
   // Automatically forward a user to their last completed trial if they are returning to the study
   useEffect(() => {
     if (status && status.endTime > 0 && !isAnalysis && !modes.studyNavigatorEnabled && currentComponent !== 'end' && !currentComponent.startsWith('__') && typeof currentStep === 'number') {
-      let lastAnsweredTrialOrder = '0';
+      // The furthest answered page by its position in the study (not by the order of the stored answers,
+      // which lists the emails of a dynamic block last), then the page after it: the first one not yet answered.
+      let furthest: [number, number | undefined] | null = null;
       Object.values(answers).forEach((a) => {
-        if (a.endTime > 0) {
-          lastAnsweredTrialOrder = a.trialOrder;
+        if (a.endTime > 0 && a.trialOrder) {
+          const [i, j] = a.trialOrder.split('_');
+          const pos: [number, number | undefined] = [Number(i), j !== undefined ? Number(j) : undefined];
+          if (!furthest || pos[0] > furthest[0] || (pos[0] === furthest[0] && (pos[1] ?? -1) > (furthest[1] ?? -1))) {
+            furthest = pos;
+          }
         }
       });
-      const [trialOrderIndex, trialOrderFuncIndex] = lastAnsweredTrialOrder.split('_');
-      const indexNumber = Number(trialOrderIndex);
-      const funcIndexNumber = trialOrderFuncIndex ? Number(trialOrderFuncIndex) : undefined;
+      if (!furthest) {
+        return;
+      }
+      const [furthestIndex, furthestFuncIndex] = furthest as [number, number | undefined];
+      // Inside a dynamic block the next page is its next item (the block moves on by itself after its last one)
+      const targetIndex = furthestFuncIndex !== undefined ? furthestIndex : furthestIndex + 1;
+      const targetFuncIndex = furthestFuncIndex !== undefined ? furthestFuncIndex + 1 : undefined;
+      const currentFuncIndex = funcIndex !== undefined ? Number(decryptIndex(funcIndex)) : -1;
+      // Only when the participant is on a page before the furthest answered one (they came back), so a normal
+      // Next, which answers the current page, is left to the Next button
+      const isBehind = furthestIndex > currentStep || (furthestIndex === currentStep && (furthestFuncIndex ?? -1) > currentFuncIndex);
 
-      if (indexNumber > currentStep || (indexNumber === currentStep && funcIndexNumber !== undefined && funcIndex !== undefined && funcIndexNumber > Number(decryptIndex(funcIndex)))) {
-        navigate(`/${studyId}/${encryptIndex(indexNumber)}${funcIndexNumber !== undefined ? `/${encryptIndex(funcIndexNumber)}` : ''}`);
+      if (isBehind) {
+        navigate(`/${studyId}/${encryptIndex(targetIndex)}${targetFuncIndex !== undefined ? `/${encryptIndex(targetFuncIndex)}` : ''}`);
       }
     }
   }, [answers, currentComponent, currentStep, funcIndex, isAnalysis, modes.studyNavigatorEnabled, navigate, status, studyId]);

@@ -96,7 +96,8 @@ export function StudyEnd() {
   }, [autoDownload, completed, delayCounter, downloadParticipant]);
 
   const studyId = useStudyId();
-  const [dataCollectionEnabled, setDataCollectionEnabled] = useState(false);
+  // null until the modes are loaded, so the page shows "Please wait" instead of a brief "Thank you"
+  const [dataCollectionEnabled, setDataCollectionEnabled] = useState<boolean | null>(null);
   useEffect(() => {
     const checkDataCollectionEnabled = async () => {
       if (storageEngine) {
@@ -121,7 +122,7 @@ export function StudyEnd() {
   return (
     <Center style={{ height: '100%' }}>
       <Flex direction="column">
-        {completed || !dataCollectionEnabled
+        {completed || dataCollectionEnabled === false
           ? (processedStudyEndMsg
             ? <ReactMarkdownWrapper text={processedStudyEndMsg} />
             : <Text size="xl" display="block">Thank you for completing the study. You may close this window now.</Text>)
