@@ -357,34 +357,28 @@
       "response": [
         {
           "id": "email-aspects-response",
-          "prompt": "Thinking back across all the emails you have seen, which aspects generally influenced your answers? (Select all that apply)",
+          "prompt": "Thinking back across all the emails you have seen, how much did each aspect influence your answers? Rank the six aspects from 1 to 6.",
+          "secondaryText": "1 = influenced your answers the most, 6 = influenced them the least. Use each number once: choosing a number that another aspect already has moves it to the new aspect.",
           "location": "aboveStimulus",
-          "type": "checkbox",
-          "options": [
-            {
-              "label": "The sender’s email address",
-              "value": "sender-email"
-            },
-            {
-              "label": "The subject line",
-              "value": "subject-line"
-            },
-            {
-              "label": "The content of the email message",
-              "value": "email-body"
-            },
-            {
-              "label": "The presence or nature of links",
-              "value": "email-links"
-            },
-            {
-              "label": "The presence or nature of attachments",
-              "value": "email-attachments"
-            },
-            {
-              "label": "The overall design, layout, or formatting",
-              "value": "design-formatting"
-            }
+          "type": "matrix-radio",
+          "required": true,
+          "uniqueAnswers": true,
+          "questionOrder": "fixed",
+          "answerOptions": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "questionOptions": [
+            "The sender’s email address",
+            "The subject line",
+            "The content of the email message",
+            "The presence or nature of links",
+            "The presence or nature of attachments",
+            "The overall design, layout, or formatting"
           ]
         },
         {
@@ -445,7 +439,7 @@
         {
           "id": "email-links",
           "prompt": "I verify links in an email before clicking on them.",
-          "secondaryText": "(e.g., hovering over a link to see where it leads)",
+          "secondaryText": "(e.g., hovering over a link to see where it leads to)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -547,7 +541,7 @@
         {
           "id": "verification-tools",
           "prompt": "I use verification tools to assess the legitimacy of emails.",
-          "secondaryText": "(e.g., ChatGPT, or asking someone you know)",
+          "secondaryText": "(e.g., asking ChatGPT or someone you know whether an email is genuine)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -581,7 +575,7 @@
         {
           "id": "llm-email-use",
           "prompt": "I use AI-based tools to write or edit emails.",
-          "secondaryText": "(e.g., ChatGPT)",
+          "secondaryText": "(e.g., Claude, Gemini, ChatGPT)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
