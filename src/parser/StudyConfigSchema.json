@@ -1521,6 +1521,14 @@
           ],
           "description": "The answer options (columns). We provide some shortcuts for a likelihood scale (ranging from highly unlikely to highly likely) and a satisfaction scale (ranging from highly unsatisfied to highly satisfied) with either 5 or 7 options to choose from."
         },
+        "asDropdown": {
+          "description": "For matrix-radio only: show each row as a dropdown of the answer options instead of a row of radio buttons. Defaults to false.",
+          "type": "boolean"
+        },
+        "dropdownPlaceholder": {
+          "description": "For matrix-radio with asDropdown: the text shown in a dropdown that has no answer yet.",
+          "type": "string"
+        },
         "hidden": {
           "description": "Controls whether the response is hidden.",
           "type": "boolean"

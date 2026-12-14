@@ -632,7 +632,7 @@
           item.innerHTML =
             '<div class="row">' +
               '<div class="muted" style="font-size:13px; font-weight:600">' + labelForCategory(k) + '</div>' +
-              '<div class="muted" style="font-size:13px">+' + (tenths[k] / 10).toFixed(1) + '% of ' + pct01(most) + '</div>' +
+              '<div class="muted" style="font-size:13px">' + (tenths[k] / 10).toFixed(1) + '% / ' + pct01(most) + '</div>' +
             '</div>' +
             '<div class="bar" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
             '<div class="fine" style="margin-top:8px">Answered: ' + v.answered + '</div>';

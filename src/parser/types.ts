@@ -430,6 +430,10 @@ export interface MatrixResponse extends BaseResponse {
   questionOrder?: 'fixed' | 'random';
   /** For matrix-radio only: each answer option (column) can be chosen in one row at most, as in a ranking. Choosing an option that another row already has clears it there. Defaults to false. */
   uniqueAnswers?: boolean;
+  /** For matrix-radio only: show each row as a dropdown of the answer options instead of a row of radio buttons. Defaults to false. */
+  asDropdown?: boolean;
+  /** For matrix-radio with asDropdown: the text shown in a dropdown that has no answer yet. */
+  dropdownPlaceholder?: string;
 }
 
 /**

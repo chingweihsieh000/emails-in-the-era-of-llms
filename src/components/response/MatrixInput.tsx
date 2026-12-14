@@ -1,5 +1,5 @@
 import {
-  Box, Radio, Text, Checkbox,
+  Box, Radio, Text, Checkbox, Select,
 } from '@mantine/core';
 import {
   ChangeEvent, useMemo,
@@ -178,6 +178,51 @@ export function MatrixInput({
 
   const _n = _choices.length;
   const _m = orderedQuestions.length;
+
+  // One dropdown per row (e.g. a ranking: each aspect gets a number), instead of a grid of radio buttons.
+  if (response.type === 'matrix-radio' && response.asDropdown) {
+    return (
+      <>
+        {prompt.length > 0 && <InputLabel prompt={prompt} required={required} index={index} enumerateQuestions={enumerateQuestions} infoText={infoText} />}
+        <Text c="dimmed" size="sm" mt={0}>{secondaryText}</Text>
+        <Box m="md" mt="xs">
+          {orderedQuestions.map((question, idx) => (
+            <div
+              key={`question-${idx}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                padding: '8px 12px',
+                backgroundColor: `${(idx + 1) % 2 === 0 ? 'var(--mantine-color-gray-2)' : 'white'}`,
+              }}
+            >
+              <Text style={{ flex: 1 }}>{question}</Text>
+              <Select
+                aria-label={question}
+                disabled={disabled}
+                data={_choices}
+                value={answer.value[question] === '' ? null : answer.value[question]}
+                onChange={(val) => onChangeRadio(val ?? '', question)}
+                placeholder={response.dropdownPlaceholder}
+                allowDeselect={false}
+                w={90}
+                radius="md"
+                comboboxProps={{ withinPortal: true }}
+              />
+            </div>
+          ))}
+        </Box>
+        {error && (
+          <Text c={required ? 'red' : 'orange'} size="sm" mt="xs">
+            {error}
+          </Text>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       {prompt.length > 0 && <InputLabel prompt={prompt} required={required} index={index} enumerateQuestions={enumerateQuestions} infoText={infoText} />}
