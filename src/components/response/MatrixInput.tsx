@@ -184,7 +184,7 @@ export function MatrixInput({
     return (
       <>
         {prompt.length > 0 && <InputLabel prompt={prompt} required={required} index={index} enumerateQuestions={enumerateQuestions} infoText={infoText} />}
-        <Text c="dimmed" size="sm" mt={0}>{secondaryText}</Text>
+        <Text c="dimmed" size="sm" mt={0} style={{ whiteSpace: 'pre-line' }}>{secondaryText}</Text>
         <Box m="md" mt="xs">
           {orderedQuestions.map((question, idx) => (
             <div
