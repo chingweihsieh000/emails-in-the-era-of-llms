@@ -428,6 +428,8 @@ export interface MatrixResponse extends BaseResponse {
   questionOptions: string[];
   /** The order in which the questions are displayed. Defaults to fixed. */
   questionOrder?: 'fixed' | 'random';
+  /** For matrix-radio only: each answer option (column) can be chosen in one row at most, as in a ranking. Choosing an option that another row already has clears it there. Defaults to false. */
+  uniqueAnswers?: boolean;
 }
 
 /**

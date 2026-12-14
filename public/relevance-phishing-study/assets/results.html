@@ -325,12 +325,12 @@
 
             <div class="callout">
               <div class="fine">
-                <strong>Question:</strong> “This email raises concerns about its legitimacy.” (1 = Strongly disagree, 5 = Strongly agree)
+                <strong>Question: “This email raises concerns about its legitimacy.” (1 = Strongly disagree, 5 = Strongly agree)</strong>
               </div>
               <div class="fine" style="margin-top:6px">
                 Only your answers to this question count. Your answers about AI tools and about relevance are not part of the score.
               </div>
-              <div class="fine" style="margin-top:10px"><strong>What each of your six emails adds to the score:</strong></div>
+              <div class="fine" style="margin-top:10px">What each of your six emails adds to the score:</div>
               <table class="creditTable fine" aria-label="What each answer adds to the score">
                 <tr><th>Answer</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
                 <tr><th>Phishing</th><td>+0%</td><td>+4.2%</td><td>+8.3%</td><td>+12.5%</td><td>+16.7%</td></tr>
@@ -599,22 +599,40 @@
         return 'Other';
       }
 
-      function renderBreakdown(byCat) {
+      function renderBreakdown(byCat, nTotal) {
         elBreakdown.innerHTML = '';
         var catOrder = ['benign', 'phishing-human', 'phishing-llm-generated'];
+        // Round what each type added (in tenths of a percent) so that the three add up exactly to the
+        // overall score shown above (largest remainder first).
+        var tenths = {};
+        var sumScore = 0;
+        var exact = [];
+        catOrder.forEach(function (k) {
+          var v = byCat[k];
+          if (!v || !v.answered || !nTotal) return;
+          sumScore += v.sumScore;
+          var t = (v.sumScore / nTotal) * 1000;
+          tenths[k] = Math.floor(t + 1e-9);
+          exact.push({ k: k, rest: t - tenths[k] });
+        });
+        var left = nTotal ? Math.round((sumScore / nTotal) * 1000) - Object.keys(tenths).reduce(function (a, k) { return a + tenths[k]; }, 0) : 0;
+        exact.sort(function (x, y) { return y.rest - x.rest; });
+        for (var e = 0; e < exact.length && left > 0; e++, left--) tenths[exact[e].k]++;
         for (var i = 0; i < catOrder.length; i++) {
           var k = catOrder[i];
           var v = byCat[k];
           if (!v || !v.answered) continue;
-          var avg = v.sumScore / v.answered;
-          var pct = Math.max(0, Math.min(100, avg * 100));
+          // What this type of email added to the overall score, out of the most it could add.
+          var added = nTotal ? v.sumScore / nTotal : 0;
+          var most = nTotal ? v.answered / nTotal : 0;
+          var pct = most ? Math.max(0, Math.min(100, (added / most) * 100)) : 0;
 
           var item = document.createElement('div');
           item.className = 'item';
           item.innerHTML =
             '<div class="row">' +
               '<div class="muted" style="font-size:13px; font-weight:600">' + labelForCategory(k) + '</div>' +
-              '<div class="muted" style="font-size:13px">' + pct01(avg) + '</div>' +
+              '<div class="muted" style="font-size:13px">+' + (tenths[k] / 10).toFixed(1) + '% of ' + pct01(most) + '</div>' +
             '</div>' +
             '<div class="bar" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
             '<div class="fine" style="margin-top:8px">Answered: ' + v.answered + '</div>';
@@ -651,7 +669,7 @@
         setText(elAnswered, total.answered);
         setText(elScore, pct01(avgScore));
         setBar(elBar, avgScore * 100);
-        renderBreakdown(summary.byCat);
+        renderBreakdown(summary.byCat, total.answered);
         didRender = true;
 
         if (elLoading) elLoading.style.display = 'none';

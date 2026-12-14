@@ -140,6 +140,18 @@ export function MatrixInput({
 
   // Re-define on change functions. Dispatch answers to store.
   const onChangeRadio = (val: string, questionKey: string) => {
+    // Ranking: a number can be given to one row only, so take it away from any other row that has it.
+    if (response.type === 'matrix-radio' && response.uniqueAnswers) {
+      Object.entries(answer.value).forEach(([otherKey, otherVal]) => {
+        if (otherKey !== questionKey && otherVal === val) {
+          storeDispatch(setMatrixAnswersRadio({
+            questionKey: otherKey,
+            val: '',
+            responseId: response.id,
+          }));
+        }
+      });
+    }
     const payload = {
       type: 'radio',
       questionKey,
@@ -226,14 +238,13 @@ export function MatrixInput({
             <Text
               key={`question-${idx}-label`}
               style={{
-                height: '80px',
+                minHeight: '80px', // grows on narrow screens, so long row labels are not cut off
                 width: '100%',
                 display: 'flex',
                 alignItems: 'safe center',
                 justifyContent: 'end',
                 borderRight: '1px solid var(--mantine-color-dark-0)',
                 backgroundColor: `${(idx + 1) % 2 === 0 ? 'var(--mantine-color-gray-2)' : 'white'}`,
-                overflowY: 'auto',
               }}
               ta="right"
               p="sm"

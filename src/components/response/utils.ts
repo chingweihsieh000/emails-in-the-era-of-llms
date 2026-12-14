@@ -56,6 +56,9 @@ function checkMatrixResponse(response: MatrixResponse, value: Record<string, str
   const unanswered = Object.values(value).some((val) => val === '');
 
   if (unanswered) {
+    if (response.type === 'matrix-radio' && response.uniqueAnswers) {
+      return `Please give each item a different number from 1 to ${response.questionOptions.length} to continue.`;
+    }
     return 'Please answer all questions in the matrix to continue.';
   }
 
