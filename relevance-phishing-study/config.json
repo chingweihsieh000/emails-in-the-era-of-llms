@@ -358,7 +358,7 @@
         {
           "id": "email-aspects-response",
           "prompt": "Thinking back across all the emails you have seen, how much did each aspect influence your answers? Rank the six aspects from 1 to 6.",
-          "secondaryText": "Choose a number for each aspect: 1 = influenced your answers the most, 6 = influenced them the least. Each number can be used once; choosing a number that another aspect already has moves it to the new aspect. 0 means not ranked yet.",
+          "secondaryText": "1 = influenced your answers the most, 6 = influenced them the least.\nEach number can only be used once.",
           "location": "aboveStimulus",
           "type": "matrix-radio",
           "required": true,
