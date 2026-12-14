@@ -199,6 +199,25 @@
         }
       }
 
+      .creditTable {
+        width: 100%;
+        margin-top: 10px;
+        border-collapse: collapse;
+        text-align: center;
+      }
+
+      .creditTable th,
+      .creditTable td {
+        padding: 4px 1px;
+        font-size: 11px;
+        border-top: 1px solid var(--line);
+      }
+
+      .creditTable th:first-child {
+        text-align: left;
+        font-weight: 650;
+      }
+
       .error {
         color: rgba(255,255,255,0.92);
       }
@@ -272,7 +291,7 @@
       <div class="top">
         <div class="left">
           <h1>Your results</h1>
-          <p class="sub">A brief summary of how closely your ratings matched the correct end of the 1–5 scale.</p>
+          <p class="sub">How close your ratings were to each email's true label in the dataset (phishing or benign).</p>
         </div>
       </div>
 
@@ -306,31 +325,21 @@
 
             <div class="callout">
               <div class="fine">
-                <strong>What this score means:</strong> This is not a simple “percent correct.”
-                It reflects how close your 1–5 ratings were to the correct end of the scale for each email.
-                Benign emails correspond to <strong>1</strong> and phishing emails correspond to <strong>5</strong>.
+                <strong>Question:</strong> “This email raises concerns about its legitimacy.”
+                (1 = Strongly disagree, 5 = Strongly agree)
               </div>
-              <div class="fine" style="margin-top:10px">
-                <strong>How to interpret it:</strong>
-                A <strong>higher</strong> score means your ratings were usually closer to the correct end of the scale
-                (benign closer to 1, phishing closer to 5).
-                A <strong>lower</strong> score means your ratings were often closer to the wrong end of the scale
-                (e.g., rating benign emails as phishing, or rating phishing emails—whether human-written or AI-generated—as benign).
+              <div class="fine" style="margin-top:6px">
+                Only your answers to this question count. Your answers about AI tools and about relevance are not part of the score.
               </div>
-              <div class="helperGrid">
-                <div class="fine">
-                  <strong>Example (benign):</strong> Selecting 1 gets full credit; selecting 3 gets partial credit; selecting 5 gets no credit.
-                </div>
-                <div class="fine">
-                  <strong>Example (phishing — human-written or AI-generated):</strong> Selecting 5 gets full credit; selecting 3 gets partial credit; selecting 1 gets no credit.
-                </div>
-              </div>
+              <div class="fine" style="margin-top:10px"><strong>What each of your six emails adds to the score:</strong></div>
+              <table class="creditTable fine" aria-label="What each answer adds to the score">
+                <tr><th>Answer</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                <tr><th>Phishing</th><td>+0%</td><td>+4.2%</td><td>+8.3%</td><td>+12.5%</td><td>+16.7%</td></tr>
+                <tr><th>Benign</th><td>+16.7%</td><td>+12.5%</td><td>+8.3%</td><td>+4.2%</td><td>+0%</td></tr>
+              </table>
             </div>
 
             <div style="margin-top:16px" class="label">By type of email</div>
-            <div class="fine" style="margin-top:4px">
-              You saw two emails of each type, so each bar is only a rough indication.
-            </div>
             <div class="list" id="breakdown" style="margin-top:10px"></div>
 
             <div class="callout" style="margin-top:16px">
