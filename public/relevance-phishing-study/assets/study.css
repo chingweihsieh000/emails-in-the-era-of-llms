@@ -25,36 +25,3 @@
   }
   .mantine-Slider-root { margin-bottom: 18px !important; }
 }
-
-/* Information and question pages (every page without an email or results window): one text style.
-   Headings 22 px bold, text 16 px, questions 16 px semi-bold, help text 14 px grey, scale labels 14 px. */
-.main:not(:has(> .website)) h2 {
-  font-size: 22px !important;
-  line-height: 1.3 !important;
-  margin: 24px 0 10px !important;
-}
-.main:not(:has(> .website)) > :first-child h2:first-child { margin-top: 4px !important; }
-.main:not(:has(> .website)) .mantine-InputWrapper-label,
-.main:not(:has(> .website)) .mantine-InputWrapper-label p,
-.main:not(:has(> .website)) .mantine-InputWrapper-label span {
-  font-size: 16px !important;
-  font-weight: 600 !important;
-  line-height: 1.55 !important;
-}
-.main:not(:has(> .website)) .mantine-InputWrapper-description,
-.main:not(:has(> .website)) .mantine-InputWrapper-description p {
-  font-size: 14px !important;
-  line-height: 1.45 !important;
-  color: #5c636a !important;
-}
-/* The ranking question is built differently: its question is the first bold line, its help text the grey one. */
-.main:not(:has(> .website)) .response > .mantine-Flex-root:first-child,
-.main:not(:has(> .website)) .response > .mantine-Flex-root:first-child p,
-.main:not(:has(> .website)) .response > .mantine-Flex-root:first-child span { font-weight: 600 !important; }
-.main:not(:has(> .website)) .response > .mantine-Text-root[data-size="sm"]:not([style*="red"]) { color: #5c636a !important; }
-.main:not(:has(> .website)) .mantine-Checkbox-label,
-.main:not(:has(> .website)) .mantine-Input-input,
-.mantine-Select-option { font-size: 16px !important; }
-@media (max-width: 600px) {
-  .main:not(:has(> .website)) h2 { font-size: 20px !important; }
-}
