@@ -1,6 +1,6 @@
 ## How to answer the email pages
 
-On the next pages, you’ll be shown a series of emails (6). The next page is a **practice email** to get used to the email viewer; it is not rated.
+You will see **6 emails**, one at a time. First, there is a **practice email** so you can try out the email viewer. You do not need to rate it.
 
 ## What to do
 

@@ -24,6 +24,38 @@ export function IframeController({ currentConfig, provState, answers }: { curren
     [],
   );
 
+  // Set once the page in the iframe has loaded, and once it has shown its content (the email)
+  const isLoaded = useRef(false);
+  const hasContent = useRef(false);
+  const needsContent = Object.keys(currentConfig.parameters ?? {}).length > 0;
+
+  // Load the iframe again when its page did not arrive (connection lost): as soon as the browser is online again,
+  // and after 20 seconds, then 40, 80, ... so that a slow connection gets the time it needs. Without this the
+  // participant sees an empty frame and cannot go on.
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    const isMissing = () => !isLoaded.current || (needsContent && !hasContent.current);
+    const loadIfMissing = () => {
+      if (isMissing() && ref.current && navigator.onLine) {
+        ref.current.src = `${ref.current.src}`;
+      }
+    };
+    const checkAfter = (delay: number) => {
+      timeout = setTimeout(() => {
+        if (isMissing()) {
+          loadIfMissing();
+          checkAfter(delay * 2);
+        }
+      }, delay);
+    };
+    checkAfter(20000);
+    window.addEventListener('online', loadIfMissing);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('online', loadIfMissing);
+    };
+  }, [needsContent]);
+
   // navigation
   const currentComponent = useCurrentComponent();
 
@@ -60,6 +92,7 @@ export function IframeController({ currentConfig, provState, answers }: { curren
       if (typeof data === 'object' && iframeId === data.iframeId) {
         switch (data.type) {
           case `${PREFIX}/WINDOW_READY`:
+            isLoaded.current = true;
             if (currentConfig.parameters) {
               sendMessage('STUDY_DATA', currentConfig.parameters);
             }
@@ -72,6 +105,8 @@ export function IframeController({ currentConfig, provState, answers }: { curren
           case `${PREFIX}/READY`:
             break;
           case `${PREFIX}/ANSWERS`:
+            // The email page reports "trialStart" once the email is shown
+            hasContent.current ||= JSON.stringify(data.message ?? '').includes('"trialStart"');
             storeDispatch(setReactiveAnswers(data.message));
             storeDispatch(updateResponseBlockValidation({
               location: 'stimulus',

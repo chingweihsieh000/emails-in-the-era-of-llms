@@ -94,6 +94,9 @@ export type ActionResponse =
 // Represents a snapshot name item with an original name and an optional alternate (renamed) name.
 export type SnapshotDocContent = Record<string, { name: string; }>;
 
+// Number of pages that have been answered (Next pressed)
+const countAnswered = (answers: ParticipantData['answers']) => Object.values(answers).filter((answer) => answer.endTime > 0).length;
+
 export abstract class StorageEngine {
   protected engine: 'localStorage' | 'supabase' | 'firebase';
 
@@ -113,6 +116,11 @@ export abstract class StorageEngine {
   private loadedSequenceArray: Sequence[] | null = null;
 
   private verifyingCompletion = false;
+
+  // The upload of the participant data that is running, and whether newer data have to be uploaded after it
+  private currentUpload: Promise<void> | null = null;
+
+  private uploadAgain = false;
 
   protected studyId: string | undefined;
 
@@ -567,8 +575,17 @@ export abstract class StorageEngine {
       throw new Error('Study ID is not set');
     }
 
+    // Someone who finished in this tab starts over as a new participant, also when their file cannot be read
+    if (!urlParticipantId && this.hasFinishedInThisTab()) {
+      await this.clearCurrentParticipantId();
+      if (this.goToStudyLink()) {
+        return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
+      }
+      return this.initializeParticipantSession(searchParams, config, metadata);
+    }
+
     // Check if the participant has already been initialized
-    const [participant, modes, stageData] = await Promise.all([
+    const [uploadedParticipant, modes, stageData] = await Promise.all([
       this._getFromStorage(
         `participants/${this.currentParticipantId}`,
         'participantData',
@@ -577,6 +594,10 @@ export abstract class StorageEngine {
       this.getStageData(this.studyId),
     ]);
     const currentStage = stageData.currentStage.stageName;
+
+    // Without an uploaded file (it could not be read, for example on a bad connection) use the copy in this
+    // tab, so that the participant does not start again and overwrite their answers
+    const participant = isParticipantData(uploadedParticipant) || urlParticipantId ? uploadedParticipant : this.readTabCopy();
 
     if (isParticipantData(participant)) {
       // A completed participant reopening the study link on the same device starts over as a new participant,
@@ -592,7 +613,16 @@ export abstract class StorageEngine {
 
       // Participant already initialized
       this.participantData = participant;
-      return participant;
+      const copy = urlParticipantId || participant.completed ? null : this.readTabCopy();
+      if (copy && countAnswered(copy.answers) > countAnswered(participant.answers)) {
+        this.participantData = copy;
+        if (modes.dataCollectionEnabled) {
+          this._saveAnswers().catch((error: unknown) => {
+            console.warn('Failed to upload the data copied in this tab; they are saved again with the next page:', error);
+          });
+        }
+      }
+      return this.participantData;
     }
 
     // A new participant always starts at the first page, also when the address names a later page (a link
@@ -699,11 +729,7 @@ export abstract class StorageEngine {
     }
     this.participantData.participantTags = [...new Set([...this.participantData.participantTags, ...tags])];
 
-    await this._pushToStorage(
-      `participants/${this.currentParticipantId}`,
-      'participantData',
-      this.participantData,
-    );
+    await this.uploadParticipantData();
   }
 
   // Removes participant tags from the current participant.
@@ -715,11 +741,7 @@ export abstract class StorageEngine {
     }
     this.participantData.participantTags = this.participantData.participantTags.filter((tag) => !tags.includes(tag));
 
-    await this._pushToStorage(
-      `participants/${this.currentParticipantId}`,
-      'participantData',
-      this.participantData,
-    );
+    await this.uploadParticipantData();
   }
 
   // Rejects a participant with the given participantId and reason.
@@ -848,12 +870,89 @@ export abstract class StorageEngine {
       throw new Error('Participant not initialized');
     }
 
-    // Push the updated participant data to firebase
-    await this._pushToStorage(
-      `participants/${this.currentParticipantId}`,
-      'participantData',
-      this.participantData,
-    );
+    await this.uploadParticipantData();
+  }
+
+  // Uploads the participant data, one upload at a time: an older upload that is still retrying could otherwise
+  // arrive after a newer one and overwrite it. A call during an upload is followed by one with the latest data.
+  private async uploadParticipantData() {
+    if (this.currentUpload) {
+      this.uploadAgain = true;
+      return this.currentUpload;
+    }
+    this.currentUpload = (async () => {
+      try {
+        do {
+          this.uploadAgain = false;
+          // eslint-disable-next-line no-await-in-loop
+          await this._pushToStorage(
+            `participants/${this.currentParticipantId}`,
+            'participantData',
+            this.participantData!,
+          );
+        } while (this.uploadAgain);
+      } finally {
+        this.currentUpload = null;
+      }
+    })();
+    return this.currentUpload;
+  }
+
+  // A copy of the participant's data for this browser tab only, written at once on every Next. An upload takes a
+  // moment (or fails without a connection); if the page is reloaded before it has finished, the data are taken from
+  // here. The browser deletes it when the tab is closed, so nothing stays behind on a shared computer. When the
+  // study is completed, only a note that this participant has finished is kept, also until the tab is closed.
+  private tabCopyKey(type: 'copy' | 'finished') {
+    return `${this.collectionPrefix}${this.studyId}/participant-${type}`;
+  }
+
+  private writeTabCopy(participantData: ParticipantData) {
+    const write = (toCopy: ParticipantData) => window.sessionStorage.setItem(this.tabCopyKey('copy'), JSON.stringify(toCopy));
+    try {
+      write(participantData);
+    } catch {
+      // Storage is full: keep the answers themselves, without the interaction logs
+      try {
+        write({
+          ...participantData,
+          answers: Object.fromEntries(Object.entries(participantData.answers).map(([key, answer]) => [key, {
+            ...answer,
+            windowEvents: [],
+            provenanceGraph: {
+              sidebar: undefined, aboveStimulus: undefined, belowStimulus: undefined, stimulus: undefined,
+            },
+          }])),
+        });
+      } catch {
+        // No session storage in this browser: the upload is the only copy
+      }
+    }
+  }
+
+  private readTabCopy(): ParticipantData | null {
+    try {
+      const copy = JSON.parse(window.sessionStorage.getItem(this.tabCopyKey('copy')) || 'null');
+      return isParticipantData(copy) && copy.participantId === this.currentParticipantId ? copy : null;
+    } catch {
+      return null; // No (readable) copy
+    }
+  }
+
+  private hasFinishedInThisTab() {
+    try {
+      return window.sessionStorage.getItem(this.tabCopyKey('finished')) === this.currentParticipantId;
+    } catch {
+      return false;
+    }
+  }
+
+  private markFinishedInThisTab() {
+    try {
+      window.sessionStorage.removeItem(this.tabCopyKey('copy'));
+      window.sessionStorage.setItem(this.tabCopyKey('finished'), this.currentParticipantId || '');
+    } catch {
+      // No session storage in this browser
+    }
   }
 
   // Save the answer into the local participant data and then call the throttled saveAnswers method.
@@ -862,11 +961,20 @@ export abstract class StorageEngine {
     if (!this.currentParticipantId || this.participantData === undefined) {
       throw new Error('Participant not initialized');
     }
+    // The survey is also open in another tab that is further along or finished: saving this older state would
+    // overwrite its answers. Load the page again instead, which continues where the other tab is.
+    const copy = this.readTabCopy();
+    if (this.hasFinishedInThisTab() || (copy && countAnswered(copy.answers) > countAnswered(answers))) {
+      window.location.reload();
+      return;
+    }
+
     // Update the local copy of the participant data
     this.participantData = {
       ...this.participantData,
       answers,
     };
+    this.writeTabCopy(this.participantData);
 
     await this.__throttleSaveAnswers(answers);
   }
@@ -961,16 +1069,13 @@ export abstract class StorageEngine {
       if (modes.dataCollectionEnabled) {
         await this._completeCurrentParticipantRealtime();
 
-        await this._pushToStorage(
-          `participants/${this.currentParticipantId}`,
-          'participantData',
-          this.participantData,
-        );
+        await this.uploadParticipantData();
         await this._cacheStorageObject(
           `participants/${this.currentParticipantId}`,
           'participantData',
         );
       }
+      this.markFinishedInThisTab();
 
       return true;
     }

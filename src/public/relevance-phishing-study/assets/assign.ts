@@ -86,9 +86,10 @@ export default function assign({ answers, currentStep, currentBlock }: JumpFunct
     return { component: null };
   }
 
-  // Find the completed instructions page (one of the rotated copies).
-  const instructions = Object.entries(answers)
-    .find(([key, value]) => key.startsWith(ROTATION_PREFIX) && value.endTime > -1);
+  // Find the instructions page of this participant (one of the rotated copies): the completed one, or,
+  // if its answer was lost, the assigned one, so that the emails are never skipped.
+  const copies = Object.entries(answers).filter(([key]) => key.startsWith(ROTATION_PREFIX));
+  const instructions = copies.find(([, value]) => value.endTime > -1) ?? copies[0];
   if (!instructions) {
     return { component: null }; // should not happen: the instructions page comes first
   }

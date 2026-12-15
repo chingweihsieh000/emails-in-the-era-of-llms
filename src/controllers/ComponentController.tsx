@@ -234,6 +234,13 @@ export function ComponentController() {
 
   const { funcIndex } = useParams();
 
+  // Every page opens at its top, also when the page before was scrolled down
+  useEffect(() => {
+    if (!isAnalysis) {
+      window.scrollTo(0, 0);
+    }
+  }, [currentStep, funcIndex, isAnalysis]);
+
   // Automatically forward a user to their last completed trial if they are returning to the study
   useEffect(() => {
     if (status && status.endTime > 0 && !isAnalysis && !modes.studyNavigatorEnabled && currentComponent !== 'end' && !currentComponent.startsWith('__') && typeof currentStep === 'number') {
