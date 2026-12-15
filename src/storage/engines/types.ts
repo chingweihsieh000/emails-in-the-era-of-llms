@@ -122,6 +122,9 @@ export abstract class StorageEngine {
 
   private uploadAgain = false;
 
+  // Since when the uploaded data of this participant cannot be read
+  private unreadableSince: number | null = null;
+
   protected studyId: string | undefined;
 
   protected currentParticipantId: string | undefined;
@@ -575,8 +578,8 @@ export abstract class StorageEngine {
       throw new Error('Study ID is not set');
     }
 
-    // Someone who finished in this tab starts over as a new participant, also when their file cannot be read
-    if (!urlParticipantId && this.hasFinishedInThisTab()) {
+    // Someone who finished in this browser starts over as a new participant, also when their file cannot be read
+    if (!urlParticipantId && this.readUploadNote().finished) {
       await this.clearCurrentParticipantId();
       if (this.goToStudyLink()) {
         return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
@@ -597,7 +600,24 @@ export abstract class StorageEngine {
 
     // Without an uploaded file (it could not be read, for example on a bad connection) use the copy in this
     // tab, so that the participant does not start again and overwrite their answers
-    const participant = isParticipantData(uploadedParticipant) || urlParticipantId ? uploadedParticipant : this.readTabCopy();
+    const copy = urlParticipantId ? null : this.readTabCopy();
+    const participant = isParticipantData(uploadedParticipant) || !copy ? uploadedParticipant : copy;
+
+    // This participant has uploaded (more) answers, but they cannot be read now: never start again under the same
+    // number, that would replace them with an empty session. Try for a minute, then go on as a new participant.
+    if (!urlParticipantId && !isParticipantData(uploadedParticipant)
+      && this.readUploadNote().pages > (copy ? countAnswered(copy.answers) : 0)) {
+      this.unreadableSince ??= Date.now();
+      if (Date.now() - this.unreadableSince < 60000) {
+        await new Promise((resolve) => { setTimeout(resolve, 2000); });
+      } else {
+        this.unreadableSince = null;
+        this.removeTabCopy();
+        await this.clearCurrentParticipantId();
+      }
+      return this.initializeParticipantSession(searchParams, config, metadata);
+    }
+    this.unreadableSince = null;
 
     if (isParticipantData(participant)) {
       // A completed participant reopening the study link on the same device starts over as a new participant,
@@ -613,7 +633,9 @@ export abstract class StorageEngine {
 
       // Participant already initialized
       this.participantData = participant;
-      const copy = urlParticipantId || participant.completed ? null : this.readTabCopy();
+      if (!urlParticipantId && isParticipantData(uploadedParticipant)) {
+        this.writeUploadNote(uploadedParticipant); // what is really there, should the note say something else
+      }
       if (copy && countAnswered(copy.answers) > countAnswered(participant.answers)) {
         this.participantData = copy;
         if (modes.dataCollectionEnabled) {
@@ -884,12 +906,17 @@ export abstract class StorageEngine {
       try {
         do {
           this.uploadAgain = false;
+          const toUpload = this.participantData!;
+          if (this.isBehindOtherTab(toUpload)) {
+            return;
+          }
           // eslint-disable-next-line no-await-in-loop
           await this._pushToStorage(
             `participants/${this.currentParticipantId}`,
             'participantData',
-            this.participantData!,
+            toUpload,
           );
+          this.writeUploadNote(toUpload);
         } while (this.uploadAgain);
       } finally {
         this.currentUpload = null;
@@ -900,14 +927,13 @@ export abstract class StorageEngine {
 
   // A copy of the participant's data for this browser tab only, written at once on every Next. An upload takes a
   // moment (or fails without a connection); if the page is reloaded before it has finished, the data are taken from
-  // here. The browser deletes it when the tab is closed, so nothing stays behind on a shared computer. When the
-  // study is completed, only a note that this participant has finished is kept, also until the tab is closed.
-  private tabCopyKey(type: 'copy' | 'finished') {
-    return `${this.collectionPrefix}${this.studyId}/participant-${type}`;
+  // here. The browser deletes it when the tab is closed, so no answers stay behind on a shared computer.
+  private tabCopyKey() {
+    return `${this.collectionPrefix}${this.studyId}/participant-copy`;
   }
 
   private writeTabCopy(participantData: ParticipantData) {
-    const write = (toCopy: ParticipantData) => window.sessionStorage.setItem(this.tabCopyKey('copy'), JSON.stringify(toCopy));
+    const write = (toCopy: ParticipantData) => window.sessionStorage.setItem(this.tabCopyKey(), JSON.stringify(toCopy));
     try {
       write(participantData);
     } catch {
@@ -931,27 +957,57 @@ export abstract class StorageEngine {
 
   private readTabCopy(): ParticipantData | null {
     try {
-      const copy = JSON.parse(window.sessionStorage.getItem(this.tabCopyKey('copy')) || 'null');
+      const copy = JSON.parse(window.sessionStorage.getItem(this.tabCopyKey()) || 'null');
       return isParticipantData(copy) && copy.participantId === this.currentParticipantId ? copy : null;
     } catch {
       return null; // No (readable) copy
     }
   }
 
-  private hasFinishedInThisTab() {
+  private removeTabCopy() {
     try {
-      return window.sessionStorage.getItem(this.tabCopyKey('finished')) === this.currentParticipantId;
+      window.sessionStorage.removeItem(this.tabCopyKey());
     } catch {
-      return false;
+      // No session storage in this browser
     }
   }
 
-  private markFinishedInThisTab() {
+  // A note for all tabs of this browser, without any answers: for the last participants in this browser, how many
+  // pages have been uploaded and whether they finished. It keeps a tab that is behind, or a session whose file
+  // cannot be read, from replacing uploaded answers.
+  private uploadNoteKey() {
+    return `${this.collectionPrefix}${this.studyId}/uploaded-pages`;
+  }
+
+  private readUploadNotes(): { participantId: string; pages: number; finished: boolean }[] {
     try {
-      window.sessionStorage.removeItem(this.tabCopyKey('copy'));
-      window.sessionStorage.setItem(this.tabCopyKey('finished'), this.currentParticipantId || '');
+      const notes = JSON.parse(window.localStorage.getItem(this.uploadNoteKey()) || '[]');
+      return Array.isArray(notes) ? notes : [];
     } catch {
-      // No session storage in this browser
+      return []; // No (readable) note
+    }
+  }
+
+  private readUploadNote() {
+    return this.readUploadNotes().find((note) => note.participantId === this.currentParticipantId) ?? { pages: 0, finished: false };
+  }
+
+  // Another tab of this browser has uploaded more pages of this participant, or finished
+  private isBehindOtherTab({ answers, completed }: ParticipantData) {
+    const uploaded = this.readUploadNote();
+    return (uploaded.finished && !completed) || uploaded.pages > countAnswered(answers);
+  }
+
+  private writeUploadNote(uploaded: ParticipantData) {
+    const { participantId } = uploaded;
+    const others = this.readUploadNotes().filter((note) => note.participantId !== participantId);
+    try {
+      window.localStorage.setItem(this.uploadNoteKey(), JSON.stringify([
+        ...others.slice(-19),
+        { participantId, pages: countAnswered(uploaded.answers), finished: uploaded.completed },
+      ]));
+    } catch {
+      // No local storage in this browser
     }
   }
 
@@ -962,10 +1018,10 @@ export abstract class StorageEngine {
       throw new Error('Participant not initialized');
     }
     // The survey is also open in another tab that is further along or finished: saving this older state would
-    // overwrite its answers. Load the page again instead, which continues where the other tab is.
-    const copy = this.readTabCopy();
-    if (this.hasFinishedInThisTab() || (copy && countAnswered(copy.answers) > countAnswered(answers))) {
-      window.location.reload();
+    // overwrite its answers. Open the study link instead, which continues where the other tab is (after this call,
+    // because the page moves on to the next address first).
+    if (this.isBehindOtherTab({ ...this.participantData, answers })) {
+      setTimeout(() => { if (!this.goToStudyLink()) window.location.reload(); }, 0);
       return;
     }
 
@@ -1046,7 +1102,7 @@ export abstract class StorageEngine {
     // Get the participantData
     const participantData = await this.getParticipantData();
     if (!participantData) {
-      throw new Error('Participant not initialized');
+      return false; // not readable at this moment, for example while it is being replaced: the last page asks again
     }
 
     // Check for remaining assets uploads
@@ -1075,7 +1131,7 @@ export abstract class StorageEngine {
           'participantData',
         );
       }
-      this.markFinishedInThisTab();
+      this.removeTabCopy();
 
       return true;
     }

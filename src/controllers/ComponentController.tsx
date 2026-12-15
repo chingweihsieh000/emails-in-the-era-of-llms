@@ -28,6 +28,7 @@ import { TrainingFailed } from '../components/TrainingFailed';
 import { ResourceNotFound } from '../ResourceNotFound';
 import { TimedOut } from '../components/TimedOut';
 import { findBlockForStep } from '../utils/getSequenceFlatMap';
+import type { StoredAnswer } from '../store/types';
 import type { VegaProvState } from './VegaController';
 import { useIsAnalysis } from '../store/hooks/useIsAnalysis';
 import { studyComponentToIndividualComponent } from '../utils/handleComponentInheritance';
@@ -40,6 +41,23 @@ import { useRecordingConfig } from '../store/hooks/useRecordingConfig';
 const VegaController = lazy(() => import('./VegaController').then((m) => ({ default: m.VegaController })));
 const VideoController = lazy(() => import('./VideoController').then((m) => ({ default: m.VideoController })));
 const ScreenRecordingReplay = lazy(() => import('../components/screenRecording/ScreenRecordingReplay').then((m) => ({ default: m.ScreenRecordingReplay })));
+
+// The furthest answered page by its position in the study (not by the order of the stored answers, which lists the
+// items of a dynamic block last): its step and, inside a dynamic block, the item
+function furthestAnswered(answers: Record<string, StoredAnswer>): [number, number | undefined] | null {
+  return Object.values(answers).reduce<[number, number | undefined] | null>((furthest, a) => {
+    if (!(a.endTime > 0) || !a.trialOrder) {
+      return furthest;
+    }
+    const [i, j] = a.trialOrder.split('_');
+    const position: [number, number | undefined] = [Number(i), j !== undefined ? Number(j) : undefined];
+    const isFurther = !furthest || position[0] > furthest[0] || (position[0] === furthest[0] && (position[1] ?? -1) > (furthest[1] ?? -1));
+    return isFurther ? position : furthest;
+  }, null);
+}
+
+// Whether the block before the opened page has been checked since the page was loaded
+let hasCheckedBlock = false;
 
 // current active stimuli presented to the user
 export function ComponentController() {
@@ -241,25 +259,32 @@ export function ComponentController() {
     }
   }, [currentStep, funcIndex, isAnalysis]);
 
+  // Nobody can be on a page while pages before it are unanswered, for example when a page address of one participant
+  // is opened again for the next one on the same device: go back to the first page that is not answered yet
+  useEffect(() => {
+    if (isAnalysis || modes.studyNavigatorEnabled || !modes.dataCollectionEnabled || typeof currentStep !== 'number') {
+      return;
+    }
+    const furthest = furthestAnswered(answers);
+    const furthestIndex = furthest ? furthest[0] : -1;
+    const isInBlock = furthest?.[1] !== undefined;
+    // Right after a dynamic block it cannot be seen here whether the block was finished: ask the block itself, once
+    // after the page was loaded (a finished block moves on by itself)
+    const isAfterBlock = isInBlock && currentStep === furthestIndex + 1 && !hasCheckedBlock;
+    hasCheckedBlock = true;
+    if (currentStep > furthestIndex + 1 || isAfterBlock) {
+      navigate(`/${studyId}/${isInBlock ? `${encryptIndex(furthestIndex)}/${encryptIndex(furthest![1]! + 1)}` : encryptIndex(furthestIndex + 1)}`);
+    }
+  }, [answers, currentStep, isAnalysis, modes.dataCollectionEnabled, modes.studyNavigatorEnabled, navigate, studyId]);
+
   // Automatically forward a user to their last completed trial if they are returning to the study
   useEffect(() => {
     if (status && status.endTime > 0 && !isAnalysis && !modes.studyNavigatorEnabled && currentComponent !== 'end' && !currentComponent.startsWith('__') && typeof currentStep === 'number') {
-      // The furthest answered page by its position in the study (not by the order of the stored answers,
-      // which lists the emails of a dynamic block last), then the page after it: the first one not yet answered.
-      let furthest: [number, number | undefined] | null = null;
-      Object.values(answers).forEach((a) => {
-        if (a.endTime > 0 && a.trialOrder) {
-          const [i, j] = a.trialOrder.split('_');
-          const pos: [number, number | undefined] = [Number(i), j !== undefined ? Number(j) : undefined];
-          if (!furthest || pos[0] > furthest[0] || (pos[0] === furthest[0] && (pos[1] ?? -1) > (furthest[1] ?? -1))) {
-            furthest = pos;
-          }
-        }
-      });
+      const furthest = furthestAnswered(answers);
       if (!furthest) {
         return;
       }
-      const [furthestIndex, furthestFuncIndex] = furthest as [number, number | undefined];
+      const [furthestIndex, furthestFuncIndex] = furthest;
       // Inside a dynamic block the next page is its next item (the block moves on by itself after its last one)
       const targetIndex = furthestFuncIndex !== undefined ? furthestIndex : furthestIndex + 1;
       const targetFuncIndex = furthestFuncIndex !== undefined ? furthestFuncIndex + 1 : undefined;

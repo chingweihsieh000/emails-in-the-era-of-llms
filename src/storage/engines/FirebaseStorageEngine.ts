@@ -65,6 +65,8 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
     this.storage = getStorage();
     // Give up on an upload after a minute (default: ten); the next page, or the last page, uploads again
     this.storage.maxUploadRetryTime = 60000;
+    // Give up on reading a file after 20 seconds (default: two minutes); the callers try again
+    this.storage.maxOperationRetryTime = 20000;
 
     // Check if we're in dev, if so use a debug token
     if (import.meta.env.DEV) {
