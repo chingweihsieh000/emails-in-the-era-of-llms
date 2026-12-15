@@ -25,3 +25,13 @@
   }
   .mantine-Slider-root { margin-bottom: 18px !important; }
 }
+
+/* Ranking question: each aspect in the style of the other questions (16 px, medium weight), in line with the
+   rest of the page: no indent, no grey stripes, a thin line between the rows. */
+.response > div:has(> div > .mantine-Select-root) { margin: 8px 0 0 !important; }
+.response > div > div:has(> .mantine-Select-root) {
+  background: none !important;
+  padding: 8px 0 !important;
+  border-bottom: 1px solid #e9ecef;
+}
+.response > div > div:has(> .mantine-Select-root) > p { font-weight: 500; }
