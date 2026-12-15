@@ -47,6 +47,12 @@
       "withSidebar": false,
       "response": [
         {
+          "id": "heading-background",
+          "type": "textOnly",
+          "prompt": "## Background questions",
+          "location": "aboveStimulus"
+        },
+        {
           "id": "age",
           "prompt": "What is your age range?",
           "required": true,
@@ -356,6 +362,12 @@
       "type": "questionnaire",
       "response": [
         {
+          "id": "heading-aspects",
+          "type": "textOnly",
+          "prompt": "## What influenced your answers",
+          "location": "aboveStimulus"
+        },
+        {
           "id": "email-aspects-response",
           "prompt": "Thinking back across all the emails you have seen, how much did each aspect influence your answers? Rank the six aspects from 1 to 6.",
           "secondaryText": "1 = influenced your answers the most, 6 = influenced them the least.\nEach number can only be used once.",
@@ -407,7 +419,7 @@
         {
           "id": "heading-habits",
           "type": "textOnly",
-          "prompt": "### Email security habits",
+          "prompt": "## Email security habits",
           "location": "aboveStimulus"
         },
         {
@@ -515,7 +527,7 @@
         {
           "id": "heading-privacy",
           "type": "textOnly",
-          "prompt": "### Privacy concerns",
+          "prompt": "## Privacy concerns",
           "location": "aboveStimulus"
         },
         {
@@ -555,7 +567,7 @@
         {
           "id": "heading-ai",
           "type": "textOnly",
-          "prompt": "### Use of AI tools",
+          "prompt": "## Use of AI tools",
           "location": "aboveStimulus"
         },
         {
@@ -632,12 +644,19 @@
       "type": "questionnaire",
       "response": [
         {
+          "id": "heading-feedback",
+          "type": "textOnly",
+          "prompt": "## Feedback (optional)",
+          "location": "aboveStimulus"
+        },
+        {
           "id": "feedback-text",
-          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to submit your answers and finish the study.",
+          "prompt": "If you have any comments about the study or the tasks, you may share them below.",
           "required": false,
           "location": "aboveStimulus",
           "type": "longText",
-          "placeholder": "Your feedback..."
+          "placeholder": "Your feedback...",
+          "secondaryText": "Please click Next to submit your answers and finish the study."
         }
       ],
       "withSidebar": false
