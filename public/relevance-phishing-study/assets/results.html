@@ -527,7 +527,7 @@
   // - Input: participant answer rows (may include defaults / stale components).
   // - Output: score ONLY for emails actually shown to the participant.
   // - Source of truth for "shown": email-template.html logs `events` with `{ type: "trialStart" }`.
-  //   We consider a component "shown" if it has an events log containing trialStart.
+  //   We consider a component "shown" if it was answered or has an events log containing trialStart.
   //   This avoids heuristics like default slider values or timestamps.
 
         // We only want to score each email component once.
@@ -562,6 +562,9 @@
 
         function isShownRow(r) {
           try {
+            // An email that was answered (Next pressed) always counts, also when Next was pressed
+            // before the email page could report "trialStart".
+            if (r && r.componentName === 'email-trial' && Number(r.endTime) > 0) return true;
             var ans = r && typeof r === 'object' ? r.answer : null;
             if (!ans || typeof ans !== 'object') return false;
             var ev = ans.events;

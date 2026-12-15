@@ -6,8 +6,7 @@
 .mantine-InputWrapper-root > .mantine-InputWrapper-description {
   display: inline !important;
   margin-left: 6px;
-  font-size: 13px !important;
 }
 
 /* Section headings on the page: some space above, so they do not touch the scale labels before them. */
-h3 { padding-top: 14px; }
+.response:not(:first-child) h2 { padding-top: 8px; }
