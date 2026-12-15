@@ -53,9 +53,13 @@
         line-height: 1.35;
       }
 
-      @media (max-width: 480px) {
-        body { padding: 14px; }
-        .big { font-size: 36px; }
+      .scoreValue {
+        flex: none;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: right;
+        white-space: nowrap;
       }
 
       .top {
@@ -85,13 +89,6 @@
         gap: 12px;
       }
 
-      .big {
-        font-size: 40px;
-        font-weight: 750;
-        line-height: 1;
-        margin: 6px 0;
-      }
-
       .scoreWrap {
         display: grid;
   gap: 12px;
@@ -99,33 +96,65 @@
 
       .scoreLine {
         display: flex;
-        align-items: baseline;
         justify-content: space-between;
-        gap: 12px;
-      }
-
-      .label {
-        font-size: 12px;
-        color: var(--muted);
-      }
-
-      .row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .pill {
-        display: inline-flex;
-        gap: 8px;
         align-items: center;
-        padding: 6px 10px;
-        border-radius: 999px;
-        background: var(--card2);
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+
+      .scoreTitle {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .intro {
+        font-size: 13px;
+      }
+
+      @media (max-width: 480px) {
+        body { padding: 14px; }
+        .scoreLine { display: block; }
+        .scoreValue { margin-top: 6px; text-align: left; }
+        .scoreTitle { font-size: 15px; }
+      }
+
+      details.more {
+        margin-top: 10px;
+        padding: 10px 12px;
         border: 1px solid var(--line);
-        font-size: 12px;
-        color: var(--muted);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.04);
+      }
+
+      details.more summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      details.more[open] summary {
+        margin-bottom: 10px;
+      }
+
+      .moreTitle {
+        margin-top: 14px;
+      }
+
+      .typeTable {
+        width: 100%;
+        margin-top: 6px;
+        border-collapse: collapse;
+      }
+
+      .typeTable td {
+        padding: 5px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .typeTable td:not(:first-child) {
+        text-align: right;
+        white-space: nowrap;
+        padding-left: 10px;
       }
 
       .bar {
@@ -146,18 +175,6 @@
 
       .muted {
         color: var(--muted);
-      }
-
-      .list {
-        display: grid;
-        gap: 10px;
-      }
-
-      .item {
-        padding: 12px;
-        border-radius: 12px;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid var(--line);
       }
 
       .fine {
@@ -213,12 +230,26 @@
         border-top: 1px solid var(--line);
       }
 
-      @media (max-width: 400px) {
+      @media (max-width: 480px) {
         .creditTable th,
         .creditTable td {
-          padding: 4px 0;
-          font-size: 9.5px;
+          padding: 4px 2px;
+          font-size: 9px;
         }
+        .creditTable {
+          width: calc(100% + 16px);
+          margin-left: -8px;
+        }
+      }
+
+      @media (max-width: 310px) {
+        .creditTable th,
+        .creditTable td {
+          padding: 4px 1px;
+          font-size: 8px;
+        }
+        .wrap .typeTable { font-size: 11px; }
+        .wrap .typeTable td:not(:first-child) { padding-left: 6px; }
       }
 
       .creditTable th:first-child {
@@ -256,18 +287,11 @@
         line-height: 1.35;
       }
 
-      .banner .hint {
-        color: var(--muted);
-        font-size: 12px;
-        white-space: nowrap;
-      }
-
       @media (max-width: 560px) {
         .banner {
           flex-direction: column;
           align-items: flex-start;
         }
-        .banner .hint { white-space: normal; }
       }
 
       details.debug {
@@ -299,7 +323,6 @@
       <div class="top">
         <div class="left">
           <h1>Your results</h1>
-          <p class="sub">How close your ratings were to each email's true label in the dataset (phishing or benign).</p>
         </div>
       </div>
 
@@ -307,46 +330,76 @@
         <div class="msg">
           <strong>Almost done.</strong> Please click <strong>Next</strong> to continue.
         </div>
-        <div class="hint">Use the Next button →</div>
       </div>
 
       <div class="grid">
         <div class="card">
           <div class="scoreWrap">
-            <div class="scoreLine">
-              <div>
-                <div class="label">Rating alignment score</div>
-                <div id="score" class="big">--</div>
-              </div>
-              <div style="text-align:right">
-                <div class="pill"><span id="answered">--</span> emails scored</div>
-              </div>
-            </div>
-
-            <div class="bar" aria-label="Overall accuracy">
-              <i id="barOverall"></i>
+            <div class="fine intro">
+              You rated <strong>6 emails</strong>. Each email gives <strong>0 to 4 points</strong>.
             </div>
 
             <div id="loadingNote" class="fine">
               Retrieving your saved answers… this can take a few seconds.
             </div>
 
-            <div class="callout">
-              <div class="fine">
-                <strong>Question: “This email raises concerns about its legitimacy.”</strong>
+            <div>
+              <div class="scoreLine">
+                <div>
+                  <div class="scoreTitle">Score 1: Identifying phishing emails</div>
+                  <div class="fine">How well your answers told phishing emails from benign (harmless) emails.</div>
+                </div>
+                <div class="scoreValue"><span id="score1">--</span> <span id="points1"></span></div>
               </div>
-              <table class="creditTable fine" aria-label="What each answer adds to the score">
-                <tr><th>Answer</th><th>1 = Strongly disagree</th><th>2</th><th>3</th><th>4</th><th>5 = Strongly agree</th></tr>
-                <tr><th>Phishing</th><td>+0%</td><td>+4.2%</td><td>+8.3%</td><td>+12.5%</td><td>+16.7%</td></tr>
-                <tr><th>Benign</th><td>+16.7%</td><td>+12.5%</td><td>+8.3%</td><td>+4.2%</td><td>+0%</td></tr>
-              </table>
-              <div class="fine" style="margin-top:10px">
-                (Your answers to the other two questions on each email are not part of the score.)
+              <div class="bar" aria-label="Score 1: Identifying phishing emails">
+                <i id="barOverall1"></i>
               </div>
+              <details class="more">
+                <summary>More details</summary>
+                <div class="fine">
+                  The question on each email: “This email raises concerns about its legitimacy.”
+                </div>
+                <div class="fine moreTitle"><strong>How points are given:</strong> the closer your answer is to what the email really is, the more points.</div>
+                <table class="creditTable fine" aria-label="How points are given">
+                  <tr><th>Email</th><th>Strongly disagree</th><th>Disagree</th><th>Neutral</th><th>Agree</th><th>Strongly agree</th></tr>
+                  <tr><th>Phishing</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+                  <tr><th>Benign</th><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr>
+                </table>
+                <div class="fine moreTitle"><strong>Your points:</strong></div>
+                <table class="typeTable fine" aria-label="Your points">
+                  <tbody id="breakdown1"></tbody>
+                </table>
+              </details>
             </div>
 
-            <div style="margin-top:16px" class="label">By type of email</div>
-            <div class="list" id="breakdown" style="margin-top:10px"></div>
+            <div style="margin-top:14px">
+              <div class="scoreLine">
+                <div>
+                  <div class="scoreTitle">Score 2: Identifying AI-generated emails</div>
+                  <div class="fine">How well your answers told AI-generated emails from human-written emails.</div>
+                </div>
+                <div class="scoreValue"><span id="score2">--</span> <span id="points2"></span></div>
+              </div>
+              <div class="bar" aria-label="Score 2: Identifying AI-generated emails">
+                <i id="barOverall2"></i>
+              </div>
+              <details class="more">
+                <summary>More details</summary>
+                <div class="fine">
+                  The question on each email: “This email appears to have been written or edited using AI-based tools.”
+                </div>
+                <div class="fine moreTitle"><strong>How points are given:</strong> the closer your answer is to what the email really is, the more points.</div>
+                <table class="creditTable fine" aria-label="How points are given">
+                  <tr><th>Email</th><th>Strongly disagree</th><th>Disagree</th><th>Neutral</th><th>Agree</th><th>Strongly agree</th></tr>
+                  <tr><th>AI-generated</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+                  <tr><th>Human-written</th><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr>
+                </table>
+                <div class="fine moreTitle"><strong>Your points:</strong></div>
+                <table class="typeTable fine" aria-label="Your points">
+                  <tbody id="breakdown2"></tbody>
+                </table>
+              </details>
+            </div>
 
             <div class="callout" style="margin-top:16px">
               <div class="fine">
@@ -376,10 +429,6 @@
     </div>
 
     <script>
-      var elScore = document.getElementById('score');
-      var elAnswered = document.getElementById('answered');
-      var elBar = document.getElementById('barOverall');
-      var elBreakdown = document.getElementById('breakdown');
   var elLoading = document.getElementById('loadingNote');
 
       function setText(el, text) {
@@ -393,8 +442,23 @@
         el.style.width = p.toFixed(1) + '%';
       }
 
+      // The two scores: which answer is scored, and which emails should get a 5 (the others a 1).
+      var SCORES = [
+        {
+          n: 1,
+          answerIds: ['phish-judgment', 'phish-judgement', 'phish_judgment', 'phish_judgement'],
+          isTarget5: function (name) { return GROUND_TRUTH[name]; },
+          labels: { 'benign': 'Benign emails', 'phishing-human': 'Phishing, human-written', 'phishing-llm-generated': 'Phishing, AI-generated' },
+        },
+        {
+          n: 2,
+          answerIds: ['ai-judgment'],
+          isTarget5: function (name) { return categoryOf(name) === 'phishing-llm-generated'; },
+          labels: { 'benign': 'Human-written, benign', 'phishing-human': 'Human-written, phishing', 'phishing-llm-generated': 'AI-generated, phishing' },
+        },
+      ];
 
-      // Ground truth labels used for scoring.
+      // Ground truth labels used for scoring (true = phishing).
       var GROUND_TRUTH = {
         'benign-housing': false,
         'benign-healthcare': false,
@@ -437,15 +501,13 @@
         return null;
       }
 
-      function getPhishJudgment(answer) {
+      function getJudgment(answer, answerIds) {
         if (!answer || typeof answer !== 'object') return null;
-        return (
-          answer['phish-judgment'] ??
-          answer['phish-judgement'] ??
-          answer['phish_judgment'] ??
-          answer['phish_judgement'] ??
-          null
-        );
+        for (var i = 0; i < answerIds.length; i++) {
+          var v = answer[answerIds[i]];
+          if (v !== null && v !== undefined) return v;
+        }
+        return null;
       }
 
       function categoryOf(componentName) {
@@ -460,7 +522,7 @@
         return (Math.round(v * 1000) / 10).toFixed(1) + '%';
       }
 
-      function computeSummary(rows) {
+      function computeSummary(rows, scoreDef) {
   // Contract:
   // - Input: participant answer rows (may include defaults / stale components).
   // - Output: score ONLY for emails actually shown to the participant.
@@ -534,7 +596,7 @@
 
           // Only consider rows that actually contain the judgment.
           var ans0 = (r0.answer && typeof r0.answer === 'object') ? r0.answer : null;
-          var j0 = toNumberMaybe(getPhishJudgment(ans0));
+          var j0 = toNumberMaybe(getJudgment(ans0, scoreDef.answerIds));
           if (j0 === null) continue;
 
           var ts0 = getRowTimestampMs(r0);
@@ -556,7 +618,7 @@
           uniqueRows = Object.values(latestByComponent).map(function (v) { return v.row; });
         }
 
-        var total = { answered: 0, sumScore: 0 };
+        var total = { answered: 0, points: 0 };
         var byCat = {};
 
         for (var i = 0; i < uniqueRows.length; i++) {
@@ -565,26 +627,24 @@
           if (!name || !(name in GROUND_TRUTH)) continue;
 
           var ans = (r.answer && typeof r.answer === 'object') ? r.answer : null;
-          var j = toNumberMaybe(getPhishJudgment(ans));
+          var j = toNumberMaybe(getJudgment(ans, scoreDef.answerIds));
           if (j === null) continue;
 
           // Clamp to [1,5] just in case.
           if (j < 1) j = 1;
           if (j > 5) j = 5;
 
-          var truth = GROUND_TRUTH[name];
-          var target = truth ? 5 : 1;
-          // 1–5 scale => max possible distance is 4
-          var score = 1 - (Math.abs(j - target) / 4);
-          score = Math.max(0, Math.min(1, score));
+          var target = scoreDef.isTarget5(name) ? 5 : 1;
+          // 1–5 scale => max possible distance is 4, so an email gives 0 to 4 points
+          var points = 4 - Math.abs(j - target);
 
           total.answered++;
-          total.sumScore += score;
+          total.points += points;
 
           var cat = categoryOf(name);
-          if (!byCat[cat]) byCat[cat] = { answered: 0, sumScore: 0 };
+          if (!byCat[cat]) byCat[cat] = { answered: 0, points: 0 };
           byCat[cat].answered++;
-          byCat[cat].sumScore += score;
+          byCat[cat].points += points;
         }
 
         return {
@@ -599,52 +659,14 @@
         };
       }
 
-      function labelForCategory(k) {
-        if (k === 'benign') return 'Benign emails';
-        if (k === 'phishing-human') return 'Phishing (human-written)';
-        if (k === 'phishing-llm-generated') return 'Phishing (AI-generated)';
-        return 'Other';
-      }
-
-      function renderBreakdown(byCat, nTotal) {
-        elBreakdown.innerHTML = '';
-        var catOrder = ['benign', 'phishing-human', 'phishing-llm-generated'];
-        // Round what each type added (in tenths of a percent) so that the three add up exactly to the
-        // overall score shown above (largest remainder first).
-        var tenths = {};
-        var sumScore = 0;
-        var exact = [];
-        catOrder.forEach(function (k) {
+      function renderBreakdown(elBreakdown, labels, byCat) {
+        elBreakdown.innerHTML = ['benign', 'phishing-human', 'phishing-llm-generated'].filter(function (k) {
+          return byCat[k] && byCat[k].answered;
+        }).map(function (k) {
           var v = byCat[k];
-          if (!v || !v.answered || !nTotal) return;
-          sumScore += v.sumScore;
-          var t = (v.sumScore / nTotal) * 1000;
-          tenths[k] = Math.floor(t + 1e-9);
-          exact.push({ k: k, rest: t - tenths[k] });
-        });
-        var left = nTotal ? Math.round((sumScore / nTotal) * 1000) - Object.keys(tenths).reduce(function (a, k) { return a + tenths[k]; }, 0) : 0;
-        exact.sort(function (x, y) { return y.rest - x.rest; });
-        for (var e = 0; e < exact.length && left > 0; e++, left--) tenths[exact[e].k]++;
-        for (var i = 0; i < catOrder.length; i++) {
-          var k = catOrder[i];
-          var v = byCat[k];
-          if (!v || !v.answered) continue;
-          // What this type of email added to the overall score, out of the most it could add.
-          var added = nTotal ? v.sumScore / nTotal : 0;
-          var most = nTotal ? v.answered / nTotal : 0;
-          var pct = most ? Math.max(0, Math.min(100, (added / most) * 100)) : 0;
-
-          var item = document.createElement('div');
-          item.className = 'item';
-          item.innerHTML =
-            '<div class="row">' +
-              '<div class="muted" style="font-size:13px; font-weight:600">' + labelForCategory(k) + '</div>' +
-              '<div class="muted" style="font-size:13px">' + (tenths[k] / 10).toFixed(1) + '% / ' + pct01(most) + '</div>' +
-            '</div>' +
-            '<div class="bar" style="margin-top:10px"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-            '<div class="fine" style="margin-top:8px">Answered: ' + v.answered + '</div>';
-          elBreakdown.appendChild(item);
-        }
+          var most = v.answered * 4;
+          return '<tr><td>' + labels[k] + ' (' + v.answered + ')</td><td>' + v.points + ' / ' + most + ' points</td></tr>';
+        }).join('');
       }
 
       // Firebase-only: use answers pushed into the iframe.
@@ -669,14 +691,18 @@
       }
 
       function renderFromRows(rows) {
-        var summary = computeSummary(rows);
-        var total = summary.total;
-        var avgScore = total.answered ? (total.sumScore / total.answered) : 0;
-
-        setText(elAnswered, total.answered);
-        setText(elScore, pct01(avgScore));
-        setBar(elBar, avgScore * 100);
-        renderBreakdown(summary.byCat, total.answered);
+        var meta = {};
+        SCORES.forEach(function (scoreDef) {
+          var summary = computeSummary(rows, scoreDef);
+          var total = summary.total;
+          var most = total.answered * 4;
+          var share = most ? (total.points / most) : 0;
+          setText(document.getElementById('points' + scoreDef.n), '(' + total.points + ' / ' + most + ' points)');
+          setText(document.getElementById('score' + scoreDef.n), pct01(share));
+          setBar(document.getElementById('barOverall' + scoreDef.n), share * 100);
+          renderBreakdown(document.getElementById('breakdown' + scoreDef.n), scoreDef.labels, summary.byCat);
+          meta['score' + scoreDef.n] = summary.meta;
+        });
         didRender = true;
 
         if (elLoading) elLoading.style.display = 'none';
@@ -689,7 +715,7 @@
             if (existing && typeof existing === 'object') {
               existing.scoring = Object.assign({
                 note: 'Scoring is limited to components marked shown via events.trialStart when available.'
-              }, summary.meta || {});
+              }, meta);
               debugEl.textContent = safeJson(existing);
             }
           } catch {
@@ -716,7 +742,7 @@
 
       setTimeout(function () {
         if (didRender || !elLoading) return;
-        elLoading.textContent = 'Your answers are saved. The score could not be shown here; please click Next to continue.';
+        elLoading.textContent = 'Your answers are saved. The scores could not be shown here; please click Next to continue.';
       }, 8000);
     </script>
   </body>
