@@ -8,3 +8,6 @@
   margin-left: 6px;
   font-size: 13px !important;
 }
+
+/* Section headings on the page: some space above, so they do not touch the scale labels before them. */
+h3 { padding-top: 14px; }

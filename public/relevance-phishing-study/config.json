@@ -405,31 +405,37 @@
       "withSidebar": false,
       "response": [
         {
+          "id": "heading-habits",
+          "type": "textOnly",
+          "prompt": "### Email security habits",
+          "location": "aboveStimulus"
+        },
+        {
           "id": "email-sender",
-          "prompt": "I verify the sender’s email address before interacting with an email.",
-          "secondaryText": "(e.g., checking that the address matches the organisation, or using an email address verification service)",
+          "prompt": "How often do you verify the sender’s email address before responding to an email or following its instructions?",
+          "secondaryText": "(e.g., checking whether the email address matches the organisation it claims to represent)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Never",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Rarely",
               "value": 2
             },
             {
-              "label": "Neutral",
+              "label": "Sometimes",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Often",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Always",
               "value": 5
             }
           ],
@@ -440,30 +446,30 @@
         },
         {
           "id": "email-links",
-          "prompt": "I verify links in an email before clicking on them.",
-          "secondaryText": "(e.g., hovering over a link to see where it leads to)",
+          "prompt": "How often do you verify links in an email before clicking on them?",
+          "secondaryText": "(e.g., hovering over a link to check its destination)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Never",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Rarely",
               "value": 2
             },
             {
-              "label": "Neutral",
+              "label": "Sometimes",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Often",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Always",
               "value": 5
             }
           ],
@@ -474,30 +480,30 @@
         },
         {
           "id": "email-attachments",
-          "prompt": "I verify email attachments before opening them.",
-          "secondaryText": "(e.g., checking file types, or scanning them)",
+          "prompt": "How often do you take precautions to check email attachments before opening them?",
+          "secondaryText": "(e.g., downloading the attachment first and scanning it for malware using a security tool before opening it)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Never",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Rarely",
               "value": 2
             },
             {
-              "label": "Neutral",
+              "label": "Sometimes",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Often",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Always",
               "value": 5
             }
           ],
@@ -505,11 +511,17 @@
           "spacing": 1,
           "snap": true,
           "withBar": true
+        },
+        {
+          "id": "heading-privacy",
+          "type": "textOnly",
+          "prompt": "### Privacy concerns",
+          "location": "aboveStimulus"
         },
         {
           "id": "concern-data-collection",
           "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "(e.g., data such as your search history, location, browsing activity or cookies)",
+          "secondaryText": "(e.g., information about my search history, location, browsing activity, or cookies)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
@@ -541,31 +553,37 @@
           "withBar": true
         },
         {
+          "id": "heading-ai",
+          "type": "textOnly",
+          "prompt": "### Use of AI tools",
+          "location": "aboveStimulus"
+        },
+        {
           "id": "verification-tools",
-          "prompt": "I use verification tools to assess the legitimacy of emails.",
-          "secondaryText": "(e.g., asking ChatGPT or someone you know whether an email is genuine)",
+          "prompt": "How often do you use AI-based tools to assess whether an email is legitimate?",
+          "secondaryText": "(e.g., asking ChatGPT, Claude, or Gemini to assess whether an email is genuine)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Never",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Rarely",
               "value": 2
             },
             {
-              "label": "Neutral",
+              "label": "Sometimes",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Often",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Always",
               "value": 5
             }
           ],
@@ -576,30 +594,30 @@
         },
         {
           "id": "llm-email-use",
-          "prompt": "I use AI-based tools to write or edit emails.",
-          "secondaryText": "(e.g., Claude, Gemini, ChatGPT)",
+          "prompt": "How often do you use AI-based tools to write or edit emails?",
+          "secondaryText": "(e.g., using ChatGPT, Claude, or Gemini to draft, rewrite, or improve emails)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Never",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Rarely",
               "value": 2
             },
             {
-              "label": "Neutral",
+              "label": "Sometimes",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Often",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Always",
               "value": 5
             }
           ],
