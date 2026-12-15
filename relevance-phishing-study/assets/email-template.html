@@ -12,6 +12,7 @@
         // Height of the longest of the study's emails at normal size for a given pane width
         // (measured on 10 Dec 2026 at 601-1248 px wide, plus 8 px).
         var BANDS = [[1100, 486], [700, 542], [0, 657]];
+        var isPractice = /[?&]trialid=practice-email(&|$)/.test(window.location.search);
         function longestAt(w) {
           for (var i = 0; i < BANDS.length; i++) if (w >= BANDS[i][0]) return BANDS[i][1];
           return BANDS[BANDS.length - 1][1];
@@ -26,7 +27,11 @@
             return;
           }
           pf.style.removeProperty("height");
-          var z = window.innerHeight / longestAt(window.innerWidth);
+          // The practice page has no questions below the email, so its window is taller. Size its text as on
+          // the rated emails, whose window is this much lower than the browser window (measured).
+          var ph = window.parent.innerHeight;
+          var h = isPractice ? Math.min(window.innerHeight, ph - (ph > 760 ? 431 : ph > 700 ? 385 : 318)) : window.innerHeight;
+          var z = h / longestAt(window.innerWidth);
           z = Math.max(window.parent.innerHeight <= 760 ? 0.72 : 0.75, Math.min(1.15, z));
           de.style.zoom = String(z);
         }
