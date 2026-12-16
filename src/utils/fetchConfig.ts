@@ -3,8 +3,21 @@ import { GlobalConfig, ParsedConfig, StudyConfig } from '../parser/types';
 import { parseStudyConfig } from '../parser/parser';
 import { PREFIX } from './Prefix';
 
+// Downloads a file of the survey, and tries again when the connection fails
+export async function fetchText(url: string, attempt: number = 1): Promise<string> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url}: ${response.status}`);
+    return await response.text();
+  } catch (error) {
+    if (attempt >= 8) throw error;
+    await new Promise((resolve) => { setTimeout(resolve, Math.min(attempt, 4) * 1000); });
+    return fetchText(url, attempt + 1);
+  }
+}
+
 async function fetchStudyConfig(configLocation: string) {
-  const config = await (await fetch(`${PREFIX}${configLocation}`)).text();
+  const config = await fetchText(`${PREFIX}${configLocation}`);
   return await parseStudyConfig(config);
 }
 

@@ -145,7 +145,8 @@ export function StepRenderer() {
           aside={{ width: 360, breakpoint: 'xs', collapsed: { desktop: !asideOpen, mobile: !asideOpen } }}
           footer={{ height: isAnalysis ? 125 + (hasAudio ? 55 : 0) : 0 }}
         >
-          <AppAside />
+          {/* Not only hidden: its buttons ("Next Participant") could be reached with the Tab key */}
+          {studyNavigatorEnabled && <AppAside />}
           {showTitleBar && (
           <AppHeader studyNavigatorEnabled={studyNavigatorEnabled} dataCollectionEnabled={dataCollectionEnabled} />
           )}

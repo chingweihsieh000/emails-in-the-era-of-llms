@@ -16,7 +16,7 @@ import { Login } from './Login';
 import { AuthProvider } from './store/hooks/useAuth';
 import { NavigateWithParams } from './utils/NavigateWithParams';
 import { AppHeader } from './analysis/interface/AppHeader';
-import { fetchStudyConfigs } from './utils/fetchConfig';
+import { fetchStudyConfigs, fetchText } from './utils/fetchConfig';
 import { initializeStorageEngine } from './storage/initialize';
 import { useStorageEngine } from './storage/storageEngineHooks';
 import { PageTitle } from './utils/PageTitle';
@@ -27,8 +27,7 @@ const GlobalSettings = lazy(() => import('./components/settings/GlobalSettings')
 const StudyAnalysisTabs = lazy(() => import('./analysis/individualStudy/StudyAnalysisTabs').then((m) => ({ default: m.StudyAnalysisTabs })));
 
 async function fetchGlobalConfigArray() {
-  const globalFile = await fetch(`${PREFIX}global.json`);
-  const configs = await globalFile.text();
+  const configs = await fetchText(`${PREFIX}global.json`);
   return parseGlobalConfig(configs);
 }
 

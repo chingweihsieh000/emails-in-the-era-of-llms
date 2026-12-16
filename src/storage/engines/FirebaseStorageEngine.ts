@@ -3,11 +3,13 @@ import { initializeApp } from 'firebase/app';
 import {
   deleteObject,
   getDownloadURL,
+  getMetadata,
   getStorage,
   ref,
   uploadBytes,
   listAll,
   FirebaseStorage,
+  StorageReference,
   updateMetadata,
 } from 'firebase/storage';
 import {
@@ -20,8 +22,10 @@ import {
   enableNetwork,
   getDoc,
   getDocs,
+  getDocsFromServer,
   initializeFirestore,
   onSnapshot,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -97,9 +101,19 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
     try {
       const url = await getDownloadURL(storageRef);
       const response = await fetch(url);
+      if (!response.ok) throw new Error(`Reading ${type} failed (${response.status})`); // an error page is not data
       const fullProvStr = await response.text();
       storageObj = JSON.parse(fullProvStr);
-    } catch {
+    } catch (error) {
+      // "Not there" and "could not be read" are different things: a config or a list of sequences that cannot be
+      // read at this moment must not be taken for missing
+      const code = (error as { code?: string })?.code;
+      if (code !== 'storage/object-not-found' && (type === 'sequenceArray' || type === 'config')) {
+        throw error;
+      }
+      if (code === 'storage/unauthorized' && prefix === `participants/${this.currentParticipantId}`) {
+        this.ownFileRefused = true; // see initializeParticipantSession
+      }
       console.warn(
         `${prefix} does not have ${type} for ${this.collectionPrefix}${this.studyId}.`,
       );
@@ -114,14 +128,38 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       `${this.collectionPrefix}${this.studyId}/${prefix}_${type}`,
     );
 
+    if (type === 'participantData' && !getAuth().currentUser) {
+      await signInAnonymously(getAuth()); // signed out in the meantime, for example in another tab
+    }
+
     if (objectToUpload instanceof Blob) {
-      await uploadBytes(storageRef, objectToUpload);
+      await uploadBytes(storageRef, objectToUpload, await this.ownerMetadata(storageRef));
     } else if (Object.keys(objectToUpload).length > 0) {
       const blob = new Blob([JSON.stringify(objectToUpload)], {
         type: 'application/json',
       });
-      await uploadBytes(storageRef, blob);
+      await uploadBytes(storageRef, blob, {
+        ...(type === 'participantData' ? await this.ownerMetadata(storageRef) : {}),
+        ...(type === 'config' ? { cacheControl: 'public,max-age=31536000' } : {}), // a config never changes
+      });
     }
+  }
+
+  // Marks a participant's file with the anonymous visitor who made it, so that the rules of the database can refuse
+  // everybody else. An upload replaces the mark, so it goes along with every one. The admin (signed in with Google)
+  // keeps the mark that is there, for example when rejecting somebody.
+  private async ownerMetadata(storageRef: StorageReference) {
+    const user = getAuth().currentUser;
+    if (user && !user.isAnonymous) {
+      try {
+        const { customMetadata } = await getMetadata(storageRef);
+        if (customMetadata?.owner) return { customMetadata: { owner: customMetadata.owner } };
+      } catch (error) {
+        // No file yet: the admin takes the survey as a participant. Anything else: do not lose the mark
+        if ((error as { code?: string })?.code !== 'storage/object-not-found') throw error;
+      }
+    }
+    return user ? { customMetadata: { owner: user.uid } } : {};
   }
 
   protected async _deleteFromStorage<T extends StorageObjectType>(
@@ -136,6 +174,7 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
   }
 
   protected async _cacheStorageObject<T extends StorageObjectType>(prefix: string, type: T) {
+    if (type === 'config') return; // set with the upload
     const storageRef = ref(
       this.storage,
       `${this.collectionPrefix}${this.studyId}/${prefix}_${type}`,
@@ -182,7 +221,8 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       'sequenceAssignment',
     );
 
-    const sequenceAssignments = await getDocs(sequenceAssignmentCollection);
+    // From the server: without a connection getDocs gives an empty list instead of an error
+    const sequenceAssignments = await getDocsFromServer(sequenceAssignmentCollection);
     return sequenceAssignments.docs
       .map((d) => d.data())
       .map((data) => ({
@@ -237,7 +277,29 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
     );
 
     const toUpload = withServerTimestamp ? { ...sequenceAssignment, timestamp: serverTimestamp() } : sequenceAssignment;
-    await setDoc(participantSequenceAssignmentDoc, { ...toUpload, createdTime: serverTimestamp() });
+    const owner = getAuth().currentUser?.uid;
+    await setDoc(participantSequenceAssignmentDoc, { ...toUpload, createdTime: serverTimestamp(), ...(owner ? { owner } : {}) });
+  }
+
+  // Both changes together or none, and only one participant can have the place
+  protected async _takeFreedPlace(rejected: SequenceAssignment, own: SequenceAssignment) {
+    const list = collection(this.studyCollection, 'sequenceAssignment', 'sequenceAssignment');
+    const rejectedDoc = doc(list, rejected.participantId);
+    const owner = getAuth().currentUser?.uid;
+    return await runTransaction(this.firestore, async (transaction) => {
+      const current = (await transaction.get(rejectedDoc)).data();
+      if (!current?.rejected || current.claimed) return false;
+      transaction.update(rejectedDoc, { claimed: true });
+      transaction.set(doc(list, own.participantId), { ...own, createdTime: serverTimestamp(), ...(owner ? { owner } : {}) });
+      return true;
+    });
+  }
+
+  protected async _updateProgressRealtime(participantId: string, { total, answered, isDynamic }: { total: number; answered: string[]; isDynamic: boolean }) {
+    await updateDoc(
+      doc(this.studyCollection, 'sequenceAssignment', 'sequenceAssignment', participantId),
+      { total, answered, isDynamic },
+    );
   }
 
   protected async _completeCurrentParticipantRealtime() {
@@ -334,22 +396,20 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
   }
 
   async initializeStudyDb(studyId: string) {
-    try {
-      const auth = getAuth();
-      if (!auth.currentUser) {
-        await signInAnonymously(auth);
-        if (!auth.currentUser) throw new Error('Login failed with firebase');
-      }
-
-      // Create or retrieve database for study
-      this.studyCollection = collection(
-        this.firestore,
-        `${this.collectionPrefix}${studyId}`,
-      );
-      this.studyId = studyId;
-    } catch {
-      console.warn('Failed to connect to Firebase.');
+    // Without signing in nothing can be saved, so a failure is passed on: the study page tries again
+    const auth = getAuth();
+    await auth.authStateReady(); // an admin who is already signed in stays signed in
+    if (!auth.currentUser) {
+      await signInAnonymously(auth);
+      if (!auth.currentUser) throw new Error('Login failed with firebase');
     }
+
+    // Create or retrieve database for study
+    this.studyCollection = collection(
+      this.firestore,
+      `${this.collectionPrefix}${studyId}`,
+    );
+    this.studyId = studyId;
   }
 
   async connect() {
@@ -380,7 +440,11 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       studyNavigatorEnabled: true,
       analyticsInterfacePubliclyAccessible: true,
     };
-    await setDoc(revisitModesDoc, defaultModes);
+    try {
+      await setDoc(revisitModesDoc, defaultModes);
+    } catch {
+      console.warn('The default modes could not be stored'); // only the admin may write them
+    }
     return defaultModes;
   }
 
@@ -495,6 +559,7 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       await Promise.all(copyPromises);
     } catch (error) {
       console.error('Error copying file:', error);
+      throw error; // the caller may delete the originals only after a complete copy
     }
   }
 
@@ -541,7 +606,7 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
       'sequenceAssignment',
     );
 
-    const sourceSnapshot = await getDocs(sourceSequenceAssignmentCollectionRef);
+    const sourceSnapshot = await getDocsFromServer(sourceSequenceAssignmentCollectionRef);
 
     const batch = writeBatch(this.firestore);
 
@@ -638,11 +703,16 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
 
       const sourceFileURL = await getDownloadURL(sourceFileRef);
       const response = await fetch(sourceFileURL);
+      if (!response.ok) throw new Error(`Could not read ${sourceFilePath}`);
       const blob = await response.blob();
 
-      await uploadBytes(targetFileRef, blob);
+      // Keep the mark of the participant (see ownerMetadata), for a copy that is restored later
+      const { customMetadata, contentType, size } = await getMetadata(sourceFileRef);
+      if (blob.size !== size) throw new Error(`Incomplete read of ${sourceFilePath}`);
+      await uploadBytes(targetFileRef, blob, { contentType, ...(customMetadata ? { customMetadata } : {}) });
     } catch (error) {
       console.error('Error copying file:', error);
+      throw error;
     }
   }
 
@@ -654,19 +724,18 @@ export class FirebaseStorageEngine extends CloudStorageEngine {
   async getUserManagementData(
     key: 'authentication' | 'adminUsers',
   ): Promise<{ isEnabled: boolean } | { adminUsersList: StoredUser[] } | undefined> {
-    if (Object.keys(this.userManagementData).length === 0) {
-      // Get the user-management collection in Firestore
-      const userManagementCollection = collection(
-        this.firestore,
-        'user-management',
-      );
-      // Grabs all user-management data and returns data based on key
-      const querySnapshot = await getDocs(userManagementCollection);
-      // Converts querySnapshot data to Object
-      const docsObject = Object.fromEntries(
-        querySnapshot.docs.map((queryDoc) => [queryDoc.id, queryDoc.data()]),
-      );
-      this.userManagementData = docsObject as UserManagementData;
+    if (!(key in this.userManagementData)) {
+      // Only the document that is asked for: participants need to know whether there is a login, not who the admins are
+      try {
+        const document = await getDoc(doc(this.firestore, 'user-management', key));
+        if (document.exists()) {
+          this.userManagementData = { ...this.userManagementData, [key]: document.data() } as UserManagementData;
+        }
+      } catch (error) {
+        // Somebody who is not an admin may not read the list of admins, so they are not on it
+        if (key === 'adminUsers' && (error as { code?: string })?.code === 'permission-denied') return { adminUsersList: [] };
+        throw error;
+      }
     }
     if (key in this.userManagementData) {
       // Type narrowing to ensure correct return type

@@ -24,11 +24,9 @@ export async function initializeStorageEngine() {
     const firebaseStorageEngine = new FirebaseStorageEngine();
     await firebaseStorageEngine.connect();
 
-    if (firebaseStorageEngine.isConnected()) {
-      storageEngine = firebaseStorageEngine;
-    } else {
-      fallback = true;
-    }
+    // Never fall back to this browser's own storage: the participant could finish the survey and nothing would
+    // arrive. Without a connection the study page tries again and then says that it could not be loaded.
+    storageEngine = firebaseStorageEngine;
   }
 
   if (storageEngineName === 'localStorage' || fallback) {

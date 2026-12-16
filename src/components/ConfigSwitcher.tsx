@@ -28,7 +28,7 @@ function StudyCard({ configName, config, url }: { configName: string; config: Pa
 
     storageEngine.getParticipantsStatusCounts(configName).then((status) => {
       setStudyStatusAndTiming(status);
-    });
+    }).catch(() => { /* not signed in: no counts */ });
   }, [configName, storageEngine]);
 
   const { minTime, maxTime } = useMemo(() => {

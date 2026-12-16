@@ -27,6 +27,7 @@ export type SequenceAssignment = {
   timestamp: number; // Use Timestamp for Firebase, number for local storage
   rejected: boolean;
   claimed: boolean;
+  owner?: string; // Firebase: the anonymous visitor this entry belongs to; only they (and the admin) may change it
   completed: number | null;
   createdTime: number;
   total: number; // Total number of questions/steps
@@ -97,6 +98,8 @@ export type SnapshotDocContent = Record<string, { name: string; }>;
 // Number of pages that have been answered (Next pressed)
 const countAnswered = (answers: ParticipantData['answers']) => Object.values(answers).filter((answer) => answer.endTime > 0).length;
 
+const INCOMPLETE_SNAPSHOT = 'The copy is not complete.';
+
 export abstract class StorageEngine {
   protected engine: 'localStorage' | 'supabase' | 'firebase';
 
@@ -114,6 +117,16 @@ export abstract class StorageEngine {
 
   // The sequence array as read when the page opened, so it is not downloaded twice
   private loadedSequenceArray: Sequence[] | null = null;
+
+  // The server refused to give this participant's file: it was made under another sign-in
+  protected ownFileRefused: boolean = false;
+
+  private startedOverAfterRefusal: boolean = false;
+
+  private numberChanges: number = 0;
+
+  // Where the list of sequences of the loaded version is stored
+  private sequenceArrayPrefix: string = '';
 
   private verifyingCompletion = false;
 
@@ -296,7 +309,11 @@ export abstract class StorageEngine {
       currentStage: { stageName: 'DEFAULT', color: defaultStageColor },
       allStages: [{ stageName: 'DEFAULT', color: defaultStageColor }],
     };
-    await this.setCurrentStage(studyId, 'DEFAULT', defaultStageColor);
+    try {
+      await this.setCurrentStage(studyId, 'DEFAULT', defaultStageColor);
+    } catch {
+      console.warn('The default stage could not be stored'); // only the admin may write the settings
+    }
     return defaultStageData;
   }
 
@@ -362,7 +379,6 @@ export abstract class StorageEngine {
 
   // Saves the new config for the study. This will overwrite the existing sequence array so that the new sequences are compatible with the new config.
   async saveConfig(config: StudyConfig) {
-    const currentConfigHash = await this._getCurrentConfigHash();
     // Hash the provided config
     const configHash = await hash(JSON.stringify(config));
 
@@ -375,6 +391,18 @@ export abstract class StorageEngine {
       );
       await this._cacheStorageObject(`configs/${configHash}`, 'config');
     };
+
+    // Firebase: every version of the survey keeps its own config and its own list of sequences, and a visitor only
+    // adds what is missing. Nothing is replaced or deleted, so an update does not disturb anybody who is halfway,
+    // and a browser that still has the old version cannot switch the study back.
+    if (this.getEngine() === 'firebase') {
+      this._getFromStorage(`configs/${configHash}`, 'config')
+        .then((stored) => (stored && Object.keys(stored).length > 0 ? undefined : pushConfig()))
+        .catch((e) => console.warn('Could not store the config:', e));
+      return;
+    }
+
+    const currentConfigHash = await this._getCurrentConfigHash();
 
     // Same config as last time: it is already stored. Only check that in the background, so the
     // participant does not wait for it and visitors at the same time do not all upload the same file.
@@ -453,6 +481,15 @@ export abstract class StorageEngine {
     return await this.localForage.removeItem(`${this.collectionPrefix}${this.studyId}/currentParticipantId`);
   }
 
+  // Gives the place of a rejected participant to the current one; false when somebody else was first
+  protected async _takeFreedPlace(rejected: SequenceAssignment, own: SequenceAssignment): Promise<boolean> {
+    // Mark the reject as claimed
+    await this._claimSequenceAssignment(rejected.participantId, rejected);
+    // Set the participant's sequence assignment document
+    await this._createSequenceAssignment(own.participantId, own, false);
+    return true;
+  }
+
   // This function is one of the most critical functions in the storage engine.
   // It uses the notion of sequence intents and assignments to determine the current sequence for the participant.
   // It handles rejected participants and allows for reusing a rejected participant's sequence.
@@ -471,17 +508,19 @@ export abstract class StorageEngine {
     let sequenceAssignments = existingAssignments;
     const currentStage = stageData.currentStage.stageName;
 
+    // When starting is tried again after a failed call, this participant can already have a place: keep it
+    const hasPlace = sequenceAssignments.some((doc) => doc.participantId === this.currentParticipantId && !doc.rejected);
+
     // Find all rejected documents
     const rejectedDocs = sequenceAssignments
       .filter((doc) => doc.rejected && !doc.claimed);
-    if (rejectedDocs.length > 0) {
-      const firstReject = rejectedDocs[0];
-      const firstRejectTime = firstReject.timestamp;
-      if (modes.dataCollectionEnabled) {
+    let placed = hasPlace;
+    if (modes.dataCollectionEnabled) {
+      for (let i = 0; i < rejectedDocs.length && !placed; i += 1) {
         // Make the sequence assignment document for the participant
         const participantSequenceAssignmentData: SequenceAssignment = {
           participantId: this.currentParticipantId,
-          timestamp: firstRejectTime, // Use the timestamp of the first reject
+          timestamp: rejectedDocs[i].timestamp, // Use the timestamp of the reject
           rejected: false,
           claimed: false,
           completed: null,
@@ -491,12 +530,11 @@ export abstract class StorageEngine {
           isDynamic: false,
           stage: currentStage,
         };
-        // Mark the first reject as claimed
-        await this._claimSequenceAssignment(firstReject.participantId, firstReject);
-        // Set the participant's sequence assignment document
-        await this._createSequenceAssignment(this.currentParticipantId, participantSequenceAssignmentData, false);
+        // eslint-disable-next-line no-await-in-loop
+        placed = await this._takeFreedPlace(rejectedDocs[i], participantSequenceAssignmentData);
       }
-    } else if (modes.dataCollectionEnabled) {
+    }
+    if (!placed && modes.dataCollectionEnabled) {
       const timestamp = new Date().getTime();
       const participantSequenceAssignmentData: SequenceAssignment = {
         participantId: this.currentParticipantId,
@@ -517,7 +555,7 @@ export abstract class StorageEngine {
     sequenceAssignments = await this.getAllSequenceAssignments(this.studyId);
 
     // Get the latin square
-    const sequenceArray = this.loadedSequenceArray ?? await this.getSequenceArray();
+    const sequenceArray = this.loadedSequenceArray ?? await this.getSequenceArray(this.sequenceArrayPrefix.replace('configs/', '') || undefined);
     if (!sequenceArray) {
       throw new Error('Latin square not initialized');
     }
@@ -598,6 +636,22 @@ export abstract class StorageEngine {
     ]);
     const currentStage = stageData.currentStage.stageName;
 
+    // The number saved in this browser belongs to somebody else (an earlier sign-in here): go on as a new participant.
+    // Once only, so that a visitor can never go round in circles.
+    if (!urlParticipantId && this.ownFileRefused && !this.startedOverAfterRefusal) {
+      this.startedOverAfterRefusal = true;
+      const ownCopy = this.readTabCopy();
+      if (ownCopy && modes.dataCollectionEnabled) {
+        // The answers are still in this tab: keep them and go on where the participant was
+        this.participantData = ownCopy;
+        await this.continueUnderNewNumber();
+        await this.uploadParticipantData();
+        return this.participantData;
+      }
+      await this.clearCurrentParticipantId();
+      return this.initializeParticipantSession(searchParams, config, metadata);
+    }
+
     // Without an uploaded file (it could not be read, for example on a bad connection) use the copy in this
     // tab, so that the participant does not start again and overwrite their answers
     const copy = urlParticipantId ? null : this.readTabCopy();
@@ -651,6 +705,11 @@ export abstract class StorageEngine {
     // copied in the middle of the survey, or a page left open while the survey was updated).
     if (!urlParticipantId && this.goToStudyLink()) {
       return new Promise<ParticipantData>(() => {}); // the page is reloading at the study link
+    }
+
+    // Looking at an existing participant whose file cannot be read now: never put an empty session in its place
+    if (urlParticipantId && !config.uiConfig.urlParticipantIdParam && this.getEngine() === 'firebase') {
+      throw new Error('This participant could not be read');
     }
 
     // Initialize participant
@@ -910,19 +969,57 @@ export abstract class StorageEngine {
           if (this.isBehindOtherTab(toUpload)) {
             return;
           }
-          // eslint-disable-next-line no-await-in-loop
-          await this._pushToStorage(
-            `participants/${this.currentParticipantId}`,
-            'participantData',
-            toUpload,
-          );
-          this.writeUploadNote(toUpload);
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            await this._pushToStorage(
+              `participants/${this.currentParticipantId}`,
+              'participantData',
+              toUpload,
+            );
+            this.writeUploadNote(toUpload);
+          } catch (error) {
+            // The sign-in of this browser has changed, so the file is no longer the participant's own
+            if ((error as { code?: string })?.code !== 'storage/unauthorized' || this.numberChanges >= 1) throw error;
+            // eslint-disable-next-line no-await-in-loop
+            await this.continueUnderNewNumber();
+            this.uploadAgain = true;
+          }
         } while (this.uploadAgain);
       } finally {
         this.currentUpload = null;
       }
     })();
     return this.currentUpload;
+  }
+
+  // Goes on with the same answers and the same emails under a new participant number, because the server does not
+  // accept changes to the old file any more. The tag tells the analysis to leave out the old, shorter file.
+  private async continueUnderNewNumber() {
+    const oldData = this.participantData!;
+    this.numberChanges += 1;
+    const participantId = uuidv4();
+    const timestamp = new Date().getTime();
+    await this._createSequenceAssignment(participantId, {
+      participantId,
+      timestamp, // Placeholder, will be set to server timestamp in cloud engines
+      rejected: false,
+      claimed: false,
+      completed: null,
+      createdTime: timestamp,
+      total: 0,
+      answered: [],
+      isDynamic: false,
+      stage: oldData.stage,
+    }, true);
+    this.currentParticipantId = participantId;
+    await this.localForage.setItem(`${this.collectionPrefix}${this.studyId}/currentParticipantId`, participantId);
+    // participantData can have grown in the meantime
+    this.participantData = {
+      ...this.participantData!,
+      participantId,
+      participantTags: [...oldData.participantTags, `continued:${oldData.participantId}`],
+    };
+    this.writeTabCopy(this.participantData);
   }
 
   // A copy of the participant's data for this browser tab only, written at once on every Next. An upload takes a
@@ -1053,24 +1150,13 @@ export abstract class StorageEngine {
       throw new Error('Participant not initialized');
     }
 
-    const sequenceAssignments = await this.getAllSequenceAssignments(this.studyId);
-    const existingAssignment = sequenceAssignments.find(
-      (assignment) => assignment.participantId === targetParticipantId,
-    );
+    // Only these three fields: reading everybody's entry and writing the whole entry back got slower with every
+    // participant and could undo "completed" or "rejected"
+    await this._updateProgressRealtime(targetParticipantId, progressData);
+  }
 
-    if (existingAssignment) {
-      // Ensure backward compatibility by providing default values if fields don't exist
-      const updatedAssignment: SequenceAssignment = {
-        ...existingAssignment,
-        total: existingAssignment.total ?? progressData.total,
-        answered: existingAssignment.answered ?? progressData.answered,
-        isDynamic: existingAssignment.isDynamic ?? progressData.isDynamic,
-      };
-      updatedAssignment.total = progressData.total;
-      updatedAssignment.answered = progressData.answered;
-      updatedAssignment.isDynamic = progressData.isDynamic;
-      await this._createSequenceAssignment(targetParticipantId, updatedAssignment, false);
-    }
+  protected async _updateProgressRealtime(_participantId: string, _progressData: { total: number; answered: string[]; isDynamic: boolean }): Promise<void> {
+    // Only Firebase keeps the progress in its list of participants
   }
 
   // Verifies if the current participant has completed the study. Checks that the throttled answers are saved and marks the participant as complete if so.
@@ -1102,7 +1188,9 @@ export abstract class StorageEngine {
     // Get the participantData
     const participantData = await this.getParticipantData();
     if (!participantData) {
-      return false; // not readable at this moment, for example while it is being replaced: the last page asks again
+      // Not there, refused, or not readable at this moment: save everything again, then the last page asks again
+      await this._saveAnswers();
+      return false;
     }
 
     // Check for remaining assets uploads
@@ -1123,7 +1211,12 @@ export abstract class StorageEngine {
     if (this.participantData && serverEndTime === localEndTime) {
       this.participantData.completed = true;
       if (modes.dataCollectionEnabled) {
-        await this._completeCurrentParticipantRealtime();
+        try {
+          await this._completeCurrentParticipantRealtime();
+        } catch (error) {
+          // The entry in the list was made under an earlier sign-in, or is gone. The file counts, so go on
+          if (!['permission-denied', 'not-found'].includes((error as { code?: string })?.code ?? '')) throw error;
+        }
 
         await this.uploadParticipantData();
         await this._cacheStorageObject(
@@ -1242,11 +1335,14 @@ export abstract class StorageEngine {
   }
 
   // Gets the sequence array from the storage engine.
-  async getSequenceArray() {
+  // With Firebase there is one per version of the survey (configHash). Throws when it cannot be read, so that a list
+  // that exists is never replaced by a new one.
+  async getSequenceArray(configHash?: string) {
     await this.verifyStudyDatabase();
 
+    this.sequenceArrayPrefix = configHash && this.getEngine() === 'firebase' ? `configs/${configHash}` : '';
     const sequenceArrayDocData = await this._getFromStorage(
-      '',
+      this.sequenceArrayPrefix,
       'sequenceArray',
     );
 
@@ -1255,11 +1351,17 @@ export abstract class StorageEngine {
   }
 
   // Sets the sequence array in the storage engine.
-  async setSequenceArray(latinSquare: Sequence[]) {
+  async setSequenceArray(latinSquare: Sequence[], configHash?: string) {
     await this.verifyStudyDatabase();
 
     this.loadedSequenceArray = null;
-    await this._pushToStorage('', 'sequenceArray', latinSquare);
+    this.sequenceArrayPrefix = configHash && this.getEngine() === 'firebase' ? `configs/${configHash}` : '';
+    try {
+      await this._pushToStorage(this.sequenceArrayPrefix, 'sequenceArray', latinSquare);
+    } catch (error) {
+      // Somebody who opened the study at the same moment was first: use that list
+      if (!await this.getSequenceArray(configHash)) throw error;
+    }
   }
 
   protected async __testingReset() {
@@ -1307,12 +1409,24 @@ export abstract class StorageEngine {
     if (this.getEngine() === 'localStorage') {
       await this._copyDirectory(`${sourceName}/`, `${targetName}/`);
     } else {
-      await this._copyDirectory(`${sourceName}/configs`, `${targetName}/configs`);
-      await this._copyDirectory(`${sourceName}/participants`, `${targetName}/participants`);
-      await this._copyDirectory(`${sourceName}/audio`, `${targetName}/audio`);
-      await this._copyDirectory(`${sourceName}/screenRecording`, `${targetName}/screenRecording`);
-      await this._copyDirectory(sourceName, targetName);
-      await this._copyRealtimeData(sourceName, targetName);
+      // Stop when one file could not be copied: nothing may be deleted without a complete copy
+      try {
+        await this._copyDirectory(`${sourceName}/configs`, `${targetName}/configs`);
+        await this._copyDirectory(`${sourceName}/participants`, `${targetName}/participants`);
+        await this._copyDirectory(`${sourceName}/audio`, `${targetName}/audio`);
+        await this._copyDirectory(`${sourceName}/screenRecording`, `${targetName}/screenRecording`);
+        await this._copyDirectory(sourceName, targetName);
+        await this._copyRealtimeData(sourceName, targetName);
+      } catch (error) {
+        console.error('Error creating snapshot:', error);
+        return {
+          status: 'FAILED',
+          error: {
+            message: 'Not every file could be copied, so nothing was deleted. Please try again.',
+            title: INCOMPLETE_SNAPSHOT,
+          },
+        };
+      }
     }
     await this._addDirectoryNameToSnapshots(targetName, studyId);
 
@@ -1396,6 +1510,9 @@ export abstract class StorageEngine {
     const successNotifications: RevisitNotification[] = [];
     try {
       const createSnapshotResponse = await this.createSnapshot(studyId, true);
+      if (createSnapshotResponse.status === 'FAILED' && createSnapshotResponse.error.title === INCOMPLETE_SNAPSHOT) {
+        return createSnapshotResponse; // the live data are not safe yet: do not write over them
+      }
       if (createSnapshotResponse.status === 'FAILED') {
         console.warn('No live data to capture.');
         successNotifications.push({

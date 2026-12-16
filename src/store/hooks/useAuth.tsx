@@ -143,14 +143,31 @@ export function AuthProvider({ children } : { children: ReactNode }) {
         currUser.isAdmin = !!isAdmin;
         setUser(currUser);
       } else {
-        logout();
+        // Nobody is signed in (yet). Not logout(): that would also sign out a participant in another tab
+        setUser(nonLoadingNullUser);
       }
     };
+
+    let cancelled = false;
 
     // Determine authentication listener based on storageEngine and authEnabled variable
     const determineAuthentication = async () => {
       if (storageEngine && isCloudStorageEngine(storageEngine)) {
-        const authInfo = await storageEngine?.getUserManagementData('authentication');
+        // Without an answer (bad connection) nothing is known about the login: ask again, the loading message stays
+        let authInfo: { isEnabled: boolean } | undefined;
+        let answered = false;
+        while (!answered && !cancelled) {
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            authInfo = await storageEngine.getUserManagementData('authentication');
+            answered = true;
+          } catch (error) {
+            console.warn('Could not read the login setting, trying again:', error);
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((resolve) => { setTimeout(resolve, 3000); });
+          }
+        }
+        if (cancelled) return () => {};
         if (authInfo?.isEnabled) {
           storageEngine?.unsubscribe(handleAuthStateChanged);
         } else {
@@ -167,6 +184,7 @@ export function AuthProvider({ children } : { children: ReactNode }) {
     const cleanupPromise = determineAuthentication();
 
     return () => {
+      cancelled = true;
       cleanupPromise.then((cleanup) => cleanup());
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps

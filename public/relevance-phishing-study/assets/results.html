@@ -732,6 +732,12 @@
         debugEl.textContent = safeJson(obj);
       }
 
+      // Set first: the next lines need revisit-communicate.js, which may not have arrived on a bad connection
+      setTimeout(function () {
+        if (didRender || !elLoading) return;
+        elLoading.textContent = 'Your answers are saved. The scores could not be shown here; please click Next to continue.';
+      }, 8000);
+
       // ReVISit posts this participant's own answers to the page (@REVISIT_COMMS/ANSWERS),
       // and posts them again when the page reports WINDOW_READY (IframeController), so the
       // score is computed from the current participant's answers only. Nothing is read from
@@ -742,11 +748,6 @@
         writeDebug({ status: 'ok', source: 'revisit-answers', rowCount: rows.length });
         renderFromRows(rows);
       });
-
-      setTimeout(function () {
-        if (didRender || !elLoading) return;
-        elLoading.textContent = 'Your answers are saved. The scores could not be shown here; please click Next to continue.';
-      }, 8000);
     </script>
   </body>
 </html>

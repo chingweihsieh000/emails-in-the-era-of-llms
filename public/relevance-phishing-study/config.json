@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.3.1/src/parser/StudyConfigSchema.json",
   "studyMetadata": {
     "title": "Emails in the era of LLMs",
-    "version": "pilot",
+    "version": "1.0",
     "authors": [
       "ChingWei Hsieh"
     ],
@@ -365,7 +365,7 @@
           "uniqueAnswers": true,
           "asDropdown": true,
           "dropdownPlaceholder": "0",
-          "questionOrder": "fixed",
+          "questionOrder": "random",
           "answerOptions": [
             "1",
             "2",
@@ -633,7 +633,7 @@
       "response": [
         {
           "id": "feedback-text",
-          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to submit your answers and finish the study.",
+          "prompt": "Feedback (optional): If you have any comments about the study or the tasks, you may share them below.\n\nPlease click **Next** to finish the study.",
           "required": false,
           "location": "aboveStimulus",
           "type": "longText",
@@ -646,7 +646,6 @@
       "type": "website",
       "path": "relevance-phishing-study/assets/results.html",
       "withSidebar": false,
-      "instruction": "Your responses are not submitted yet. Please click Next to continue to the last page and finish the study.",
       "withProgressBar": true,
       "responseOrder": "fixed",
       "response": [

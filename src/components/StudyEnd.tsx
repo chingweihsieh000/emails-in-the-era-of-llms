@@ -23,6 +23,12 @@ export function StudyEnd() {
   const isAnalysis = useIsAnalysis();
 
   const [completed, setCompleted] = useState(false);
+  const [isSlow, setIsSlow] = useState(false); // the upload takes more than a minute
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), 60000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     // Don't save to the storage engine in analysis
@@ -129,6 +135,7 @@ export function StudyEnd() {
           : (
             <>
               <Text size="xl" display="block">Please wait while your answers are uploaded.</Text>
+              {isSlow && <Text mt="md">This is taking longer than usual. Please check your internet connection and keep this page open.</Text>}
               <Space h="lg" />
               <Center>
                 <Loader color="blue" />

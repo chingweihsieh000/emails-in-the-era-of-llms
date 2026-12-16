@@ -6,7 +6,9 @@ import {
 } from 'react';
 import { Provider } from 'react-redux';
 import { RouteObject, useRoutes, useSearchParams } from 'react-router';
-import { LoadingOverlay, Title } from '@mantine/core';
+import {
+  Button, Center, LoadingOverlay, Stack, Text, Title,
+} from '@mantine/core';
 import {
   GlobalConfig,
   Nullable,
@@ -32,6 +34,9 @@ import { ResourceNotFound } from '../ResourceNotFound';
 import { encryptIndex } from '../utils/encryptDecryptIndex';
 import { parseStudyConfig } from '../parser/parser';
 import { hash } from '../storage/engines/utils';
+
+// Starting a session takes several calls to the server; one of them can fail on a bad connection
+const START_ATTEMPTS = 4;
 
 export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
   // Pull study config
@@ -70,13 +75,16 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
 
   const [routes, setRoutes] = useState<RouteObject[]>([]);
   const [store, setStore] = useState<Nullable<StudyStore>>(null);
+  const [startFailed, setStartFailed] = useState(false);
   const { storageEngine } = useStorageEngine();
   const [searchParams] = useSearchParams();
 
   const participantId = useMemo(() => searchParams.get('participantId'), [searchParams]);
 
   useEffect(() => {
-    async function initializeUserStoreRouting() {
+    let cancelled = false;
+
+    async function initializeUserStoreRouting(attempt: number = 1) {
       // Check that we have a storage engine and active config (studyId is set for config, but typescript complains)
       if (!storageEngine || !activeConfig || !studyId) return;
 
@@ -85,10 +93,12 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
         await storageEngine.initializeStudyDb(studyId);
         await storageEngine.saveConfig(activeConfig);
 
-        const sequenceArray = await storageEngine.getSequenceArray();
+        const configHash = await hash(JSON.stringify(activeConfig));
+        const sequenceArray = await storageEngine.getSequenceArray(configHash);
         if (!sequenceArray) {
           await storageEngine.setSequenceArray(
             await generateSequenceArray(activeConfig),
+            configHash,
           );
         }
 
@@ -110,7 +120,7 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
             availHeight: window.screen.availHeight,
             availWidth: window.screen.availWidth,
             colorDepth: window.screen.colorDepth,
-            orientation: window.screen.orientation.type,
+            orientation: window.screen.orientation?.type ?? '', // not available in older browsers
             pixelDepth: window.screen.pixelDepth,
           },
           ip: ip.ip,
@@ -130,7 +140,9 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
         let participantConfig = activeConfig;
 
         if (participantSession.participantConfigHash !== activeHash) {
-          participantConfig = (await storageEngine.getAllConfigsFromHash([participantSession.participantConfigHash], studyId))[participantSession.participantConfigHash] as ParsedConfig<StudyConfig>;
+          const ownConfig = (await storageEngine.getAllConfigsFromHash([participantSession.participantConfigHash], studyId))[participantSession.participantConfigHash] as ParsedConfig<StudyConfig>;
+          // Not stored (its upload failed): the present version is better than a survey that does not open
+          if (ownConfig?.components) participantConfig = ownConfig;
         }
 
         // Initialize the redux stores
@@ -148,6 +160,17 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
         setStore(newStore);
       } catch (error) {
         console.error('Error initializing user store routing:', error);
+        // With a cloud storage, never open the survey without saving: try again, then say that it could not be loaded
+        if (storageEngine.getEngine() !== 'localStorage') {
+          if (cancelled) return;
+          if (attempt < START_ATTEMPTS) {
+            await new Promise((resolve) => { setTimeout(resolve, attempt * 2000); });
+            if (!cancelled) await initializeUserStoreRouting(attempt + 1);
+            return;
+          }
+          setStartFailed(true);
+          return;
+        }
         // Fallback: initialize the store with empty data
         const emptyStore = await studyStoreCreator(
           studyId,
@@ -207,6 +230,8 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
       ]);
     }
     initializeUserStoreRouting();
+
+    return () => { cancelled = true; };
   }, [storageEngine, activeConfig, studyId, searchParams, participantId]);
 
   const routing = useRoutes(routes);
@@ -216,6 +241,18 @@ export function Shell({ globalConfig }: { globalConfig: GlobalConfig }) {
   // Definitely a 404
   if (!isValidStudyId) {
     toRender = <ResourceNotFound />;
+  } else if (startFailed) {
+    toRender = (
+      <Center h="100vh" p="lg">
+        <Stack align="center" maw={420}>
+          <Title order={3}>The survey could not be loaded</Title>
+          <Text ta="center">
+            Please check your internet connection and reload the page. Answers you have already sent are saved.
+          </Text>
+          <Button onClick={() => window.location.reload()}>Reload the page</Button>
+        </Stack>
+      </Center>
+    );
   } else if (routes.length === 0) {
     toRender = <LoadingOverlay visible />;
   } else {
