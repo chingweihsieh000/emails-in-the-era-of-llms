@@ -520,30 +520,30 @@
         },
         {
           "id": "concern-data-collection",
-          "prompt": "I am concerned about the amount of personal information that online services collect about me.",
-          "secondaryText": "(e.g., information about my search history, location, browsing activity, or cookies)",
+          "prompt": "How concerned are you about the collection of your personal information by online services?",
+          "secondaryText": "(e.g., browsing activity, search history or location)",
           "required": true,
           "location": "aboveStimulus",
           "type": "slider",
           "options": [
             {
-              "label": "Strongly disagree",
+              "label": "Not at all concerned",
               "value": 1
             },
             {
-              "label": "Disagree",
+              "label": "Slightly concerned",
               "value": 2
             },
             {
-              "label": "Neither agree nor disagree",
+              "label": "Moderately concerned",
               "value": 3
             },
             {
-              "label": "Agree",
+              "label": "Very concerned",
               "value": 4
             },
             {
-              "label": "Strongly agree",
+              "label": "Extremely concerned",
               "value": 5
             }
           ],
