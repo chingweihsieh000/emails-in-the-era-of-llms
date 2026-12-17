@@ -37,6 +37,10 @@ import { RecordingAudioWaveform } from './RecordingAudioWaveform';
 import { studyComponentToIndividualComponent } from '../../utils/handleComponentInheritance';
 import { useScreenRecordingContext } from '../../store/hooks/useScreenRecording';
 
+// The only dynamic block of this study shows six emails. The original guess (55) kept the progress bar almost still
+// until the end of the block and then made it jump.
+const DYNAMIC_BLOCK_STEPS = 6;
+
 export function AppHeader({ studyNavigatorEnabled, dataCollectionEnabled }: { studyNavigatorEnabled: boolean; dataCollectionEnabled: boolean }) {
   const studyConfig = useStoreSelector((state) => state.config);
 
@@ -59,9 +63,9 @@ export function AppHeader({ studyNavigatorEnabled, dataCollectionEnabled }: { st
       if (studyConfig.components[step]) {
         return 1;
       }
-      // If we're in a dynamic block, guess a maximum of 30 steps
+      // Before and during a dynamic block its length is not known here yet: use the number of steps it has in this study
       if (typeof currentStep === 'number' && currentStep <= idx && step !== 'end') {
-        return 55;
+        return DYNAMIC_BLOCK_STEPS;
       }
       // Otherwise, count the number of answers for this dynamic block
       return Object.entries(answers).filter(([key, _]) => key.includes(`${step}_`)).length;
